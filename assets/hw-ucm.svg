@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <rect width="320" height="200" rx="14" fill="#060d1c"/>
+  <!-- Unified Comm UCM Hub -->
+  <rect x="76" y="54" width="168" height="74" rx="10" fill="#09162e" stroke="#00e5ff" stroke-opacity="0.65" stroke-width="1.6"/>
+  <rect x="92" y="68" width="66" height="44" rx="6" fill="#040b18" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <circle cx="125" cy="90" r="14" fill="none" stroke="#00e5ff" stroke-width="1.8"/>
+  <circle cx="125" cy="90" r="5" fill="#e0f7ff"/>
+  <!-- Branch routing lines -->
+  <g stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6">
+    <line x1="174" y1="78" x2="228" y2="78"/><line x1="174" y1="90" x2="218" y2="90"/><line x1="174" y1="102" x2="228" y2="102"/>
+  </g>
+  <path d="M160 128 L160 146 M102 158 L160 144 L218 158" fill="none" stroke="#0ea5e9" stroke-width="1.6"/>
+  <circle cx="102" cy="158" r="5" fill="#00e5ff"/><circle cx="160" cy="144" r="5" fill="#e0f7ff"/><circle cx="218" cy="158" r="5" fill="#00e5ff"/>
+  <path d="M260 36 L262 42 L268 44 L262 46 L260 52 L258 46 L252 44 L258 42 Z" fill="#e0f7ff"/>
+</svg>

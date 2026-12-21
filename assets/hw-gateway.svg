@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <rect width="320" height="200" rx="14" fill="#060d1c"/>
+  <!-- VoIP / GSM Gateway unit -->
+  <line x1="78" y1="68" x2="78" y2="30" stroke="#00e5ff" stroke-width="3" stroke-linecap="round"/>
+  <line x1="242" y1="68" x2="242" y2="30" stroke="#00e5ff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="78" cy="28" r="4" fill="#e0f7ff"/><circle cx="242" cy="28" r="4" fill="#e0f7ff"/>
+  <rect x="52" y="68" width="216" height="68" rx="10" fill="#09162e" stroke="#00e5ff" stroke-opacity="0.65" stroke-width="1.6"/>
+  <!-- FXO / FXS ports -->
+  <rect x="72" y="92" width="22" height="22" rx="4" fill="#040b18" stroke="#0ea5e9"/>
+  <rect x="102" y="92" width="22" height="22" rx="4" fill="#040b18" stroke="#0ea5e9"/>
+  <rect x="132" y="92" width="22" height="22" rx="4" fill="#040b18" stroke="#0ea5e9"/>
+  <rect x="162" y="92" width="22" height="22" rx="4" fill="#040b18" stroke="#0ea5e9"/>
+  <rect x="196" y="88" width="52" height="30" rx="5" fill="#0d2347" stroke="#00e5ff"/>
+  <path d="M204 103 L214 103 L218 94 L224 112 L230 98 L234 103 L242 103" fill="none" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="83" cy="82" r="2.2" fill="#00e5ff"/><circle cx="113" cy="82" r="2.2" fill="#00e5ff"/>
+  <circle cx="143" cy="82" r="2.2" fill="#e0f7ff"/><circle cx="173" cy="82" r="2.2" fill="#00e5ff"/>
+  <path d="M160 144 L162 150 L168 152 L162 154 L160 160 L158 154 L152 152 L158 150 Z" fill="#e0f7ff"/>
+</svg>

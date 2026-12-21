@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <defs>
+    <linearGradient id="gBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071224"/>
+      <stop offset="100%" stop-color="#04070e"/>
+    </linearGradient>
+    <linearGradient id="gCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="50%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <radialGradient id="gGlow" cx="50%" cy="48%" r="45%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="200" rx="14" fill="url(#gBg)"/>
+  <circle cx="160" cy="96" r="85" fill="url(#gGlow)"/>
+  <!-- Server rack frame -->
+  <rect x="92" y="22" width="136" height="156" rx="10" fill="#091326" stroke="#00e5ff" stroke-opacity="0.55" stroke-width="1.6"/>
+  <rect x="102" y="34" width="116" height="22" rx="4" fill="#0d1b35" stroke="#0ea5e9" stroke-opacity="0.45"/>
+  <rect x="102" y="62" width="116" height="22" rx="4" fill="#0d1b35" stroke="#0ea5e9" stroke-opacity="0.45"/>
+  <rect x="102" y="90" width="116" height="22" rx="4" fill="#0d1b35" stroke="#0ea5e9" stroke-opacity="0.45"/>
+  <rect x="102" y="118" width="116" height="22" rx="4" fill="#0d1b35" stroke="#0ea5e9" stroke-opacity="0.45"/>
+  <rect x="102" y="146" width="116" height="20" rx="4" fill="#0d1b35" stroke="#0ea5e9" stroke-opacity="0.45"/>
+  <!-- Blade vents and glowing LEDs -->
+  <g fill="#00e5ff">
+    <circle cx="114" cy="45" r="2.6"/><circle cx="123" cy="45" r="2.6" fill="#e0f7ff"/>
+    <circle cx="114" cy="73" r="2.6"/><circle cx="123" cy="73" r="2.6" fill="#38bdf8"/>
+    <circle cx="114" cy="101" r="2.6"/><circle cx="123" cy="101" r="2.6" fill="#e0f7ff"/>
+    <circle cx="114" cy="129" r="2.6"/><circle cx="123" cy="129" r="2.6" fill="#0ea5e9"/>
+    <circle cx="114" cy="156" r="2.6"/>
+  </g>
+  <g stroke="#00e5ff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round">
+    <line x1="142" y1="45" x2="205" y2="45"/><line x1="142" y1="73" x2="205" y2="73"/>
+    <line x1="142" y1="101" x2="205" y2="101"/><line x1="142" y1="129" x2="205" y2="129"/>
+    <line x1="142" y1="156" x2="205" y2="156"/>
+  </g>
+  <!-- Sparkles -->
+  <path d="M248 34 L250 40 L256 42 L250 44 L248 50 L246 44 L240 42 L246 40 Z" fill="#e0f7ff"/>
+  <path d="M68 128 L69.6 132.4 L74 134 L69.6 135.6 L68 140 L66.4 135.6 L62 134 L66.4 132.4 Z" fill="#00e5ff"/>
+</svg>

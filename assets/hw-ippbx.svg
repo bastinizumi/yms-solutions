@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <rect width="320" height="200" rx="14" fill="#060d1c"/>
+  <!-- Enterprise IP Phone -->
+  <rect x="82" y="34" width="156" height="132" rx="14" fill="#09162e" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <!-- Handset -->
+  <rect x="92" y="44" width="36" height="112" rx="12" fill="#0d2347" stroke="#38bdf8" stroke-width="1.4"/>
+  <!-- LCD Screen -->
+  <rect x="138" y="46" width="88" height="44" rx="6" fill="#040b18" stroke="#00e5ff" stroke-opacity="0.7"/>
+  <path d="M150 68 L178 68 M150 77 L210 77" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
+  <!-- Keypad grid -->
+  <g fill="#0ea5e9" fill-opacity="0.45">
+    <rect x="142" y="102" width="20" height="12" rx="3"/><rect x="170" y="102" width="20" height="12" rx="3"/><rect x="198" y="102" width="20" height="12" rx="3"/>
+    <rect x="142" y="120" width="20" height="12" rx="3"/><rect x="170" y="120" width="20" height="12" rx="3"/><rect x="198" y="120" width="20" height="12" rx="3"/>
+    <rect x="142" y="138" width="20" height="12" rx="3"/><rect x="170" y="138" width="20" height="12" rx="3"/><rect x="198" y="138" width="20" height="12" rx="3"/>
+  </g>
+  <path d="M258 38 L260 44 L266 46 L260 48 L258 54 L256 48 L250 46 L256 44 Z" fill="#e0f7ff"/>
+</svg>

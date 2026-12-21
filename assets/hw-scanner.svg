@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <rect width="320" height="200" rx="14" fill="#060d1c"/>
+  <!-- Scanner flatbed open lid -->
+  <path d="M74 88 L112 36 L246 36 L218 88 Z" fill="#0d1d3b" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.5"/>
+  <!-- Document sheet being scanned -->
+  <rect x="106" y="48" width="94" height="58" rx="3" fill="#09152b" stroke="#00e5ff" stroke-opacity="0.45"/>
+  <!-- Cyan laser scan bar -->
+  <line x1="88" y1="96" x2="232" y2="96" stroke="#00e5ff" stroke-width="3"/>
+  <line x1="88" y1="96" x2="232" y2="96" stroke="#e0f7ff" stroke-width="1"/>
+  <!-- Scanner base -->
+  <rect x="64" y="102" width="192" height="54" rx="10" fill="#09152b" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="92" y="122" width="136" height="12" rx="4" fill="#040914" stroke="#0ea5e9" stroke-opacity="0.45"/>
+  <circle cx="234" cy="128" r="4" fill="#00e5ff"/>
+  <path d="M254 44 L256 50 L262 52 L256 54 L254 60 L252 54 L246 52 L252 50 Z" fill="#e0f7ff"/>
+</svg>

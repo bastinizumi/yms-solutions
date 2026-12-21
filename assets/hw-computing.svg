@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <defs>
+    <linearGradient id="lBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071224"/>
+      <stop offset="100%" stop-color="#04070e"/>
+    </linearGradient>
+    <linearGradient id="lScreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d2b57"/>
+      <stop offset="50%" stop-color="#00e5ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#061428"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" rx="14" fill="url(#lBg)"/>
+  <!-- Desktop / Laptop Display -->
+  <rect x="74" y="32" width="172" height="104" rx="8" fill="#09152b" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="82" y="40" width="156" height="88" rx="4" fill="url(#lScreen)"/>
+  <!-- Abstract electric wave on screen -->
+  <path d="M88 106 Q130 58, 174 86 T234 62" fill="none" stroke="#00e5ff" stroke-width="2.4"/>
+  <path d="M88 114 Q142 74, 186 96 T234 78" fill="none" stroke="#e0f7ff" stroke-opacity="0.65" stroke-width="1.3"/>
+  <!-- Laptop keyboard base -->
+  <path d="M56 142 L264 142 L278 162 L42 162 Z" fill="#0d1b35" stroke="#0ea5e9" stroke-opacity="0.6" stroke-width="1.4"/>
+  <rect x="134" y="150" width="52" height="6" rx="2" fill="#00e5ff" fill-opacity="0.45"/>
+  <path d="M258 34 L260 40 L266 42 L260 44 L258 50 L256 44 L250 42 L256 40 Z" fill="#e0f7ff"/>
+  <path d="M56 64 L57.5 68 L61.5 69.5 L57.5 71 L56 75 L54.5 71 L50.5 69.5 L54.5 68 Z" fill="#00e5ff"/>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <defs>
+    <linearGradient id="cBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071224"/>
+      <stop offset="100%" stop-color="#04070e"/>
+    </linearGradient>
+    <radialGradient id="cGlow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="200" rx="14" fill="url(#cBg)"/>
+  <circle cx="160" cy="100" r="85" fill="url(#cGlow)"/>
+  <!-- Scan cone -->
+  <path d="M160 112 L92 178 L228 178 Z" fill="#00e5ff" fill-opacity="0.09"/>
+  <!-- Dome CCTV body -->
+  <ellipse cx="160" cy="64" rx="56" ry="18" fill="#0f203d" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <path d="M108 66 C108 112, 212 112, 212 66 Z" fill="#09152b" stroke="#0ea5e9" stroke-width="1.5"/>
+  <!-- Optical lens -->
+  <circle cx="160" cy="94" r="24" fill="#030712" stroke="#00e5ff" stroke-width="2"/>
+  <circle cx="160" cy="94" r="14" fill="#0a2548" stroke="#38bdf8" stroke-width="1.4"/>
+  <circle cx="160" cy="94" r="6" fill="#00e5ff"/>
+  <circle cx="155" cy="89" r="2.2" fill="#e0f7ff"/>
+  <!-- Bullet secondary indicator + IR ring -->
+  <circle cx="130" cy="94" r="2" fill="#00e5ff"/>
+  <circle cx="190" cy="94" r="2" fill="#00e5ff"/>
+  <path d="M236 44 L238 50 L244 52 L238 54 L236 60 L234 54 L228 52 L234 50 Z" fill="#e0f7ff"/>
+  <path d="M84 134 L85.6 138.4 L90 140 L85.6 141.6 L84 146 L82.4 141.6 L78 140 L82.4 138.4 Z" fill="#00e5ff"/>
+</svg>

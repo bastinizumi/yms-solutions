@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 340" width="280" height="340">
+  <defs>
+    <linearGradient id="stBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071329"/>
+      <stop offset="100%" stop-color="#030710"/>
+    </linearGradient>
+    <radialGradient id="stGlow" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stEdge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="280" height="340" rx="16" fill="url(#stBg)"/>
+  <circle cx="140" cy="170" r="120" fill="url(#stGlow)"/>
+  <!-- Server Cabinet Isometric Shadow & Frame -->
+  <rect x="66" y="24" width="148" height="292" rx="12" fill="#071022" stroke="url(#stEdge)" stroke-width="2"/>
+  <rect x="76" y="34" width="128" height="272" rx="8" fill="#040914" stroke="#0ea5e9" stroke-opacity="0.35"/>
+  <!-- Vertical glowing cyan edge strips -->
+  <line x1="72" y1="42" x2="72" y2="298" stroke="#00e5ff" stroke-width="2" stroke-opacity="0.65"/>
+  <line x1="208" y1="42" x2="208" y2="298" stroke="#00e5ff" stroke-width="2" stroke-opacity="0.65"/>
+  <!-- 9 Rackmount Blades -->
+  <g>
+    <rect x="84" y="44" width="112" height="22" rx="3" fill="#0a1933" stroke="#0ea5e9" stroke-opacity="0.5"/>
+    <rect x="84" y="72" width="112" height="22" rx="3" fill="#0a1933" stroke="#0ea5e9" stroke-opacity="0.5"/>
+    <rect x="84" y="100" width="112" height="22" rx="3" fill="#0a1933" stroke="#0ea5e9" stroke-opacity="0.5"/>
+    <rect x="84" y="128" width="112" height="22" rx="3" fill="#0a1933" stroke="#0ea5e9" stroke-opacity="0.5"/>
+    <rect x="84" y="156" width="112" height="22" rx="3" fill="#0a1933" stroke="#0ea5e9" stroke-opacity="0.5"/>
+    <rect x="84" y="184" width="112" height="22" rx="3" fill="#0a1933" stroke="#0ea5e9" stroke-opacity="0.5"/>
+    <rect x="84" y="212" width="112" height="22" rx="3" fill="#0a1933" stroke="#0ea5e9" stroke-opacity="0.5"/>
+    <rect x="84" y="240" width="112" height="22" rx="3" fill="#0a1933" stroke="#0ea5e9" stroke-opacity="0.5"/>
+    <rect x="84" y="268" width="112" height="26" rx="3" fill="#0d2042" stroke="#00e5ff" stroke-opacity="0.6"/>
+  </g>
+  <!-- Blade activity LEDs and fiber vent lines -->
+  <g fill="#00e5ff">
+    <circle cx="94" cy="55" r="2.4"/><circle cx="102" cy="55" r="2.4" fill="#e0f7ff"/>
+    <circle cx="94" cy="83" r="2.4"/><circle cx="102" cy="83" r="2.4" fill="#38bdf8"/>
+    <circle cx="94" cy="111" r="2.4" fill="#e0f7ff"/><circle cx="102" cy="111" r="2.4"/>
+    <circle cx="94" cy="139" r="2.4"/><circle cx="102" cy="139" r="2.4" fill="#e0f7ff"/>
+    <circle cx="94" cy="167" r="2.4"/><circle cx="102" cy="167" r="2.4"/>
+    <circle cx="94" cy="195" r="2.4" fill="#e0f7ff"/><circle cx="102" cy="195" r="2.4"/>
+    <circle cx="94" cy="223" r="2.4"/><circle cx="102" cy="223" r="2.4" fill="#38bdf8"/>
+    <circle cx="94" cy="251" r="2.4"/><circle cx="102" cy="251" r="2.4" fill="#e0f7ff"/>
+    <circle cx="94" cy="281" r="2.8" fill="#e0f7ff"/>
+  </g>
+  <g stroke="#00e5ff" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round">
+    <line x1="116" y1="55" x2="186" y2="55"/><line x1="116" y1="83" x2="186" y2="83"/>
+    <line x1="116" y1="111" x2="186" y2="111"/><line x1="116" y1="139" x2="186" y2="139"/>
+    <line x1="116" y1="167" x2="186" y2="167"/><line x1="116" y1="195" x2="186" y2="195"/>
+    <line x1="116" y1="223" x2="186" y2="223"/><line x1="116" y1="251" x2="186" y2="251"/>
+    <line x1="116" y1="281" x2="186" y2="281"/>
+  </g>
+  <!-- 4-point electric star sparkles -->
+  <path d="M236 44 L238.5 51.5 L246 54 L238.5 56.5 L236 64 L233.5 56.5 L226 54 L233.5 51.5 Z" fill="#e0f7ff"/>
+  <path d="M40 244 L42 250 L48 252 L42 254 L40 260 L38 254 L32 252 L38 250 Z" fill="#00e5ff"/>
+</svg>

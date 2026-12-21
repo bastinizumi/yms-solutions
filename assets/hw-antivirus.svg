@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <rect width="320" height="200" rx="14" fill="#060d1c"/>
+  <!-- Cyber Shield -->
+  <path d="M160 28 L224 54 L224 102 C224 140, 196 164, 160 176 C124 164, 96 140, 96 102 L96 54 Z"
+        fill="#09162e" stroke="#00e5ff" stroke-width="2"/>
+  <path d="M160 42 L210 62 L210 102 C210 132, 188 151, 160 162 C132 151, 110 132, 110 102 L110 62 Z"
+        fill="#0d2347" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <!-- Checkmark / Lock core -->
+  <path d="M138 102 L154 118 L186 84" fill="none" stroke="#e0f7ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="160" cy="100" r="46" fill="none" stroke="#00e5ff" stroke-opacity="0.2" stroke-dasharray="6 6"/>
+  <path d="M248 44 L250 50 L256 52 L250 54 L248 60 L246 54 L240 52 L246 50 Z" fill="#e0f7ff"/>
+  <path d="M68 128 L70 133 L75 135 L70 137 L68 142 L66 137 L61 135 L66 133 Z" fill="#00e5ff"/>
+</svg>

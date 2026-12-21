@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <defs>
+    <linearGradient id="bBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071224"/>
+      <stop offset="100%" stop-color="#04070e"/>
+    </linearGradient>
+    <radialGradient id="bGlow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="200" rx="14" fill="url(#bBg)"/>
+  <circle cx="160" cy="100" r="85" fill="url(#bGlow)"/>
+  <!-- Biometric terminal -->
+  <rect x="98" y="30" width="124" height="140" rx="12" fill="#09152b" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
+  <rect x="112" y="42" width="96" height="54" rx="6" fill="#050c19" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <!-- Face recognition / time screen -->
+  <circle cx="160" cy="67" r="14" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <circle cx="160" cy="67" r="5" fill="#e0f7ff" fill-opacity="0.8"/>
+  <!-- Fingerprint scanner pad -->
+  <rect x="128" y="108" width="64" height="48" rx="8" fill="#040a16" stroke="#00e5ff" stroke-opacity="0.7"/>
+  <g fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round">
+    <path d="M148 134 C148 122, 172 122, 172 134"/>
+    <path d="M152 137 C152 127, 168 127, 168 137"/>
+    <path d="M156 140 C156 132, 164 132, 164 140"/>
+    <path d="M144 131 C144 117, 176 117, 176 131" stroke-opacity="0.6"/>
+  </g>
+  <line x1="134" y1="132" x2="186" y2="132" stroke="#e0f7ff" stroke-width="1.4" stroke-opacity="0.9"/>
+  <path d="M242 42 L244 48 L250 50 L244 52 L242 58 L240 52 L234 50 L240 48 Z" fill="#e0f7ff"/>
+</svg>

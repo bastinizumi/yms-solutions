@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <rect width="320" height="200" rx="14" fill="#060d1c"/>
+  <!-- Enterprise Switch / Firewall chassis -->
+  <rect x="44" y="68" width="232" height="58" rx="8" fill="#09152b" stroke="#00e5ff" stroke-opacity="0.65" stroke-width="1.6"/>
+  <!-- Ethernet / SFP Port grid -->
+  <g fill="#040b18" stroke="#0ea5e9" stroke-width="1.1">
+    <rect x="60" y="84" width="14" height="12" rx="2"/><rect x="78" y="84" width="14" height="12" rx="2"/>
+    <rect x="96" y="84" width="14" height="12" rx="2"/><rect x="114" y="84" width="14" height="12" rx="2"/>
+    <rect x="132" y="84" width="14" height="12" rx="2"/><rect x="150" y="84" width="14" height="12" rx="2"/>
+    <rect x="168" y="84" width="14" height="12" rx="2"/><rect x="186" y="84" width="14" height="12" rx="2"/>
+    <rect x="60" y="100" width="14" height="12" rx="2"/><rect x="78" y="100" width="14" height="12" rx="2"/>
+    <rect x="96" y="100" width="14" height="12" rx="2"/><rect x="114" y="100" width="14" height="12" rx="2"/>
+    <rect x="132" y="100" width="14" height="12" rx="2"/><rect x="150" y="100" width="14" height="12" rx="2"/>
+    <rect x="168" y="100" width="14" height="12" rx="2"/><rect x="186" y="100" width="14" height="12" rx="2"/>
+  </g>
+  <!-- Active SFP Fiber links -->
+  <rect x="216" y="84" width="20" height="28" rx="3" fill="#0d2347" stroke="#00e5ff"/>
+  <rect x="242" y="84" width="20" height="28" rx="3" fill="#0d2347" stroke="#00e5ff"/>
+  <circle cx="67" cy="80" r="2" fill="#00e5ff"/><circle cx="85" cy="80" r="2" fill="#e0f7ff"/>
+  <circle cx="121" cy="80" r="2" fill="#00e5ff"/><circle cx="157" cy="80" r="2" fill="#00e5ff"/>
+  <circle cx="226" cy="98" r="3" fill="#00e5ff"/><circle cx="252" cy="98" r="3" fill="#e0f7ff"/>
+  <!-- Wi-Fi signal waves above -->
+  <path d="M132 48 A40 40 0 0 1 188 48" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M144 56 A24 24 0 0 1 176 56" fill="none" stroke="#e0f7ff" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Network flow lines below -->
+  <path d="M90 156 L160 134 L230 156" fill="none" stroke="#0ea5e9" stroke-opacity="0.6" stroke-width="1.5"/>
+  <circle cx="90" cy="156" r="4" fill="#00e5ff"/><circle cx="230" cy="156" r="4" fill="#00e5ff"/>
+  <path d="M262 34 L264 40 L270 42 L264 44 L262 50 L260 44 L254 42 L260 40 Z" fill="#e0f7ff"/>
+</svg>

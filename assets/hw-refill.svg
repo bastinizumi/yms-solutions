@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <rect width="320" height="200" rx="14" fill="#060d1c"/>
+  <!-- Circular eco-refill arrows around toner cylinder -->
+  <path d="M98 76 A66 66 0 0 1 218 68" fill="none" stroke="#00e5ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M210 56 L223 70 L206 76" fill="none" stroke="#00e5ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M222 124 A66 66 0 0 1 102 132" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round"/>
+  <path d="M110 144 L97 130 L114 124" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner cartridge module -->
+  <rect x="112" y="80" width="96" height="40" rx="8" fill="#09162e" stroke="#e0f7ff" stroke-opacity="0.65" stroke-width="1.5"/>
+  <rect x="124" y="92" width="72" height="16" rx="4" fill="#00e5ff" fill-opacity="0.35"/>
+  <circle cx="160" cy="100" r="5" fill="#e0f7ff"/>
+  <path d="M254 44 L256 50 L262 52 L256 54 L254 60 L252 54 L246 52 L252 50 Z" fill="#e0f7ff"/>
+</svg>
