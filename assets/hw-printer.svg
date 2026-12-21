@@ -1,12 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
-  <rect width="320" height="200" rx="14" fill="#060d1c"/>
-  <rect x="98" y="32" width="124" height="36" rx="4" fill="#0b1a36" stroke="#0ea5e9" stroke-opacity="0.5"/>
-  <rect x="66" y="64" width="188" height="78" rx="10" fill="#0a162e" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
-  <rect x="92" y="114" width="136" height="52" rx="4" fill="#040914" stroke="#38bdf8" stroke-opacity="0.5"/>
-  <rect x="108" y="128" width="104" height="28" rx="3" fill="#0d2347"/>
-  <line x1="120" y1="138" x2="196" y2="138" stroke="#00e5ff" stroke-width="2" stroke-opacity="0.7"/>
-  <line x1="120" y1="146" x2="178" y2="146" stroke="#e0f7ff" stroke-width="1.5" stroke-opacity="0.5"/>
-  <circle cx="232" cy="84" r="4" fill="#00e5ff"/>
-  <circle cx="218" cy="84" r="3" fill="#0ea5e9"/>
-  <path d="M258 38 L260 44 L266 46 L260 48 L258 54 L256 48 L250 46 L256 44 Z" fill="#e0f7ff"/>
+  <defs>
+    <radialGradient id="p-bg" cx="50%" cy="40%" r="68%">
+      <stop offset="0%" stop-color="#0f2342"/>
+      <stop offset="70%" stop-color="#050b18"/>
+      <stop offset="100%" stop-color="#02050b"/>
+    </radialGradient>
+    <linearGradient id="p-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e2f4d"/>
+      <stop offset="45%" stop-color="#0e1b33"/>
+      <stop offset="100%" stop-color="#070e1c"/>
+    </linearGradient>
+    <linearGradient id="p-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eef8ff"/>
+      <stop offset="100%" stop-color="#9bd6f7"/>
+    </linearGradient>
+    <filter id="p-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="320" height="200" fill="url(#p-bg)"/>
+  <ellipse cx="160" cy="168" rx="112" ry="13" fill="#00e5ff" opacity="0.16"/>
+  <!-- Top Input Paper Tray + Paper -->
+  <path d="M104 28 L216 28 L222 62 L98 62 Z" fill="#0b162c" stroke="#0ea5e9" stroke-opacity="0.5"/>
+  <rect x="112" y="20" width="96" height="42" rx="3" fill="url(#p-paper)"/>
+  <!-- Main Multifunction Chassis -->
+  <rect x="56" y="58" width="208" height="78" rx="12" fill="url(#p-body)" stroke="#00e5ff" stroke-opacity="0.55" stroke-width="1.6"/>
+  <rect x="64" y="65" width="192" height="14" rx="4" fill="#132544" stroke="#38bdf8" stroke-opacity="0.3"/>
+  <!-- Smart Display Panel + Status LEDs -->
+  <rect x="192" y="76" width="54" height="20" rx="4" fill="#040b18" stroke="#00e5ff" stroke-opacity="0.7"/>
+  <rect x="198" y="81" width="28" height="10" rx="2" fill="#00e5ff" opacity="0.75" filter="url(#p-glow)"/>
+  <circle cx="236" cy="86" r="2.8" fill="#e0f7ff" filter="url(#p-glow)"/>
+  <!-- Output Slot & Printed Document -->
+  <rect x="86" y="110" width="148" height="12" rx="3" fill="#030712"/>
+  <path d="M98 114 L222 114 L228 164 L92 164 Z" fill="url(#p-paper)" stroke="#00e5ff" stroke-opacity="0.45"/>
+  <line x1="112" y1="128" x2="208" y2="128" stroke="#0ea5e9" stroke-width="2" stroke-opacity="0.65"/>
+  <line x1="112" y1="138" x2="192" y2="138" stroke="#0f2942" stroke-width="2" stroke-opacity="0.55"/>
+  <line x1="112" y1="148" x2="176" y2="148" stroke="#0ea5e9" stroke-width="1.5" stroke-opacity="0.5"/>
+  <!-- Base Drawer -->
+  <rect x="74" y="136" width="172" height="22" rx="5" fill="#071022" stroke="#0ea5e9" stroke-opacity="0.35"/>
 </svg>

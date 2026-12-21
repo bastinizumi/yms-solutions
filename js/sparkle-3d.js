@@ -1,665 +1,435 @@
 /* ==========================================================================
-   YMS SOLUTIONS — INTERACTIVE 3D ELECTRIC SPARKLE ENGINE
-   Three.js WebGL (#wm-3d-backdrop) + 2D Electric Sparkle Canvas (#electric-particles)
-   Morphing Shapes via body[data-shape]: sphere | server | cube | network | helix
+   YMS SOLUTIONS — 3D ELECTRIC SPARKLE ENGINE (Web Mission Proportions)
+   Three.js WebGL (#wm-3d-backdrop) + Graceful 2D Fallback (#electric-particles)
+   Exact pinpoint 4-point star flares, smooth twinkle, and scroll shape morphing
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  const body = document.body;
-  const shapeName = (body && body.getAttribute('data-shape')) || 'sphere';
-  const prefersReducedMotion =
+  var container = document.getElementById('wm-3d-backdrop');
+  var fallbackCanvas = document.getElementById('electric-particles');
+  var body = document.body;
+  var initialShape = (body && body.getAttribute('data-shape')) || 'sphere';
+  var prefersReduced =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const webglCanvas = document.getElementById('wm-3d-backdrop');
-  const fallbackCanvas = document.getElementById('electric-particles');
-
-  const PALETTE = {
-    cyan: [0.0, 0.90, 1.0],       // #00e5ff
-    azure: [0.055, 0.647, 0.914], // #0ea5e9
-    cobalt: [0.145, 0.388, 0.922],// #2563eb
-    white: [0.878, 0.969, 1.0]    // #e0f7ff
-  };
-
-  function isMobileViewport() {
-    return window.innerWidth < 768;
-  }
-
-  /* ------------------------------------------------------------------------
-     Procedural 4-Point Electric Star Sparkle Sprite (Shared Canvas Texture)
-     ------------------------------------------------------------------------ */
-  function createSparkleTexture() {
-    const size = 128;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    const c = size / 2;
-
-    ctx.clearRect(0, 0, size, size);
-
-    // Outer ambient electric halo
-    const halo = ctx.createRadialGradient(c, c, 2, c, c, c * 0.92);
-    halo.addColorStop(0, 'rgba(224, 247, 255, 0.98)');
-    halo.addColorStop(0.18, 'rgba(0, 229, 255, 0.72)');
-    halo.addColorStop(0.45, 'rgba(14, 165, 233, 0.22)');
-    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, size, size);
-
-    // Crisp 4-point star flare needles
-    ctx.save();
-    ctx.translate(c, c);
-    ctx.fillStyle = 'rgba(224, 247, 255, 0.95)';
-    for (let i = 0; i < 2; i++) {
-      ctx.beginPath();
-      ctx.moveTo(0, -c * 0.88);
-      ctx.quadraticCurveTo(c * 0.08, -c * 0.08, c * 0.88, 0);
-      ctx.quadraticCurveTo(c * 0.08, c * 0.08, 0, c * 0.88);
-      ctx.quadraticCurveTo(-c * 0.08, c * 0.08, -c * 0.88, 0);
-      ctx.quadraticCurveTo(-c * 0.08, -c * 0.08, 0, -c * 0.88);
-      ctx.closePath();
-      ctx.fill();
-      ctx.rotate(Math.PI / 4);
-      ctx.globalAlpha = 0.35;
-      ctx.scale(0.65, 0.65);
-    }
-    ctx.restore();
-
-    return canvas;
-  }
-
-  /* ------------------------------------------------------------------------
-     3D Shape Coordinate Generators (count points -> Float32Array)
-     ------------------------------------------------------------------------ */
-  function generateShapePositions(type, count) {
-    const out = new Float32Array(count * 3);
-    const phi = Math.PI * (3 - Math.sqrt(5));
-
-    if (type === 'server') {
-      // Enterprise Server Rack Tower + rising data streams
-      const rackCount = Math.floor(count * 0.84);
-      const w = 2.8;
-      const h = 5.0;
-      const d = 2.1;
-
-      for (let i = 0; i < rackCount; i++) {
-        const idx = i * 3;
-        const segment = i % 10;
-        if (segment < 4) {
-          // 4 vertical corner rails
-          const corner = segment;
-          const sx = corner % 2 === 0 ? -w * 0.5 : w * 0.5;
-          const sz = corner < 2 ? -d * 0.5 : d * 0.5;
-          out[idx] = sx + (Math.random() - 0.5) * 0.14;
-          out[idx + 1] = (Math.random() - 0.5) * h;
-          out[idx + 2] = sz + (Math.random() - 0.5) * 0.14;
-        } else {
-          // Stacked horizontal server blade shelves (8 layers)
-          const layer = Math.floor(Math.random() * 8);
-          const yBase = -h * 0.44 + (layer / 7) * (h * 0.88);
-          const onFront = Math.random() < 0.55;
-          out[idx] = (Math.random() - 0.5) * w;
-          out[idx + 1] = yBase + (Math.random() - 0.5) * 0.14;
-          out[idx + 2] = onFront ? d * 0.5 + (Math.random() - 0.5) * 0.12 : (Math.random() - 0.5) * d;
-        }
-      }
-      // Rising vertical data-packet stream sparkles around tower
-      for (let i = rackCount; i < count; i++) {
-        const idx = i * 3;
-        const angle = Math.random() * Math.PI * 2;
-        const r = 2.2 + Math.random() * 1.1;
-        out[idx] = Math.cos(angle) * r;
-        out[idx + 1] = (Math.random() - 0.5) * 6.2;
-        out[idx + 2] = Math.sin(angle) * r;
-      }
-      return out;
-    }
-
-    if (type === 'cube') {
-      // Nested Tesseract / Hypercube Lattice (outer + inner rotated cube)
-      const edges = [
-        [[-1, -1, -1], [1, -1, -1]], [[1, -1, -1], [1, 1, -1]],
-        [[1, 1, -1], [-1, 1, -1]], [[-1, 1, -1], [-1, -1, -1]],
-        [[-1, -1, 1], [1, -1, 1]], [[1, -1, 1], [1, 1, 1]],
-        [[1, 1, 1], [-1, 1, 1]], [[-1, 1, 1], [-1, -1, 1]],
-        [[-1, -1, -1], [-1, -1, 1]], [[1, -1, -1], [1, -1, 1]],
-        [[1, 1, -1], [1, 1, 1]], [[-1, 1, -1], [-1, 1, 1]]
-      ];
-
-      for (let i = 0; i < count; i++) {
-        const idx = i * 3;
-        const mode = i % 10;
-        if (mode < 6) {
-          // Outer cube edges + faces
-          const e = edges[i % edges.length];
-          const t = Math.random();
-          const s = 2.35;
-          out[idx] = (e[0][0] + (e[1][0] - e[0][0]) * t) * s + (Math.random() - 0.5) * 0.16;
-          out[idx + 1] = (e[0][1] + (e[1][1] - e[0][1]) * t) * s + (Math.random() - 0.5) * 0.16;
-          out[idx + 2] = (e[0][2] + (e[1][2] - e[0][2]) * t) * s + (Math.random() - 0.5) * 0.16;
-        } else if (mode < 9) {
-          // Inner rotated cube
-          const e = edges[i % edges.length];
-          const t = Math.random();
-          const s = 1.28;
-          const x = (e[0][0] + (e[1][0] - e[0][0]) * t) * s;
-          const y = (e[0][1] + (e[1][1] - e[0][1]) * t) * s;
-          const z = (e[0][2] + (e[1][2] - e[0][2]) * t) * s;
-          const a = Math.PI * 0.25;
-          out[idx] = x * Math.cos(a) - z * Math.sin(a);
-          out[idx + 1] = y;
-          out[idx + 2] = x * Math.sin(a) + z * Math.cos(a);
-        } else {
-          // Volumetric cube sparkles
-          out[idx] = (Math.random() - 0.5) * 4.4;
-          out[idx + 1] = (Math.random() - 0.5) * 4.4;
-          out[idx + 2] = (Math.random() - 0.5) * 4.4;
-        }
-      }
-      return out;
-    }
-
-    if (type === 'network') {
-      // 12 Enterprise Hub Constellation + Interconnecting Links
-      const hubs = [];
-      for (let h = 0; h < 12; h++) {
-        const y = 1 - (h / 11) * 2;
-        const r = Math.sqrt(Math.max(0, 1 - y * y));
-        const theta = phi * h;
-        const radius = 2.95;
-        hubs.push([
-          Math.cos(theta) * r * radius,
-          y * radius * 0.85,
-          Math.sin(theta) * r * radius
-        ]);
-      }
-
-      for (let i = 0; i < count; i++) {
-        const idx = i * 3;
-        if (i % 5 < 2) {
-          // Cluster around 12 hub nodes
-          const hub = hubs[i % hubs.length];
-          const spread = 0.42;
-          const a = Math.random() * Math.PI * 2;
-          const b = Math.acos(2 * Math.random() - 1);
-          const rad = Math.random() * spread;
-          out[idx] = hub[0] + Math.sin(b) * Math.cos(a) * rad;
-          out[idx + 1] = hub[1] + Math.cos(b) * rad;
-          out[idx + 2] = hub[2] + Math.sin(b) * Math.sin(a) * rad;
-        } else {
-          // Luminous links connecting hub pairs
-          const h1 = hubs[i % hubs.length];
-          const h2 = hubs[(i * 7 + 3) % hubs.length];
-          const t = Math.random();
-          out[idx] = h1[0] + (h2[0] - h1[0]) * t + (Math.random() - 0.5) * 0.08;
-          out[idx + 1] = h1[1] + (h2[1] - h1[1]) * t + (Math.random() - 0.5) * 0.08;
-          out[idx + 2] = h1[2] + (h2[2] - h1[2]) * t + (Math.random() - 0.5) * 0.08;
-        }
-      }
-      return out;
-    }
-
-    if (type === 'helix') {
-      // Double Helix / Telecom Signal Spiral
-      const turns = 3.2;
-      const height = 6.2;
-      const radius = 2.15;
-
-      for (let i = 0; i < count; i++) {
-        const idx = i * 3;
-        const p = i / count;
-        const y = (p - 0.5) * height;
-        const angle = p * Math.PI * 2 * turns;
-
-        if (i % 7 === 0) {
-          // Horizontal fiber bridge rung between strands
-          const t = Math.random() * 2 - 1;
-          out[idx] = Math.cos(angle) * radius * t;
-          out[idx + 1] = y + (Math.random() - 0.5) * 0.08;
-          out[idx + 2] = Math.sin(angle) * radius * t;
-        } else {
-          const strandOffset = i % 2 === 0 ? 0 : Math.PI;
-          const rJitter = radius + (Math.random() - 0.5) * 0.25;
-          out[idx] = Math.cos(angle + strandOffset) * rJitter;
-          out[idx + 1] = y + (Math.random() - 0.5) * 0.14;
-          out[idx + 2] = Math.sin(angle + strandOffset) * rJitter;
-        }
-      }
-      return out;
-    }
-
-    // Default: 'sphere' — Volumetric Fibonacci Sphere + Orbital Rings
-    const sphereCount = Math.floor(count * 0.72);
-    const radius = 2.85;
-    for (let i = 0; i < sphereCount; i++) {
-      const idx = i * 3;
-      const y = 1 - (i / Math.max(1, sphereCount - 1)) * 2;
-      const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = phi * i;
-      const radialJitter = radius + (Math.random() - 0.5) * 0.22;
-      out[idx] = Math.cos(theta) * r * radialJitter;
-      out[idx + 1] = y * radialJitter;
-      out[idx + 2] = Math.sin(theta) * r * radialJitter;
-    }
-    // Dual glowing orbital rings
-    for (let i = sphereCount; i < count; i++) {
-      const idx = i * 3;
-      const ringAngle = Math.random() * Math.PI * 2;
-      const ringIndex = i % 2;
-      const ringR = ringIndex === 0 ? 3.85 : 3.45;
-      const rx = Math.cos(ringAngle) * ringR;
-      const ry = (Math.random() - 0.5) * 0.16;
-      const rz = Math.sin(ringAngle) * ringR;
-      const tilt = ringIndex === 0 ? 0.42 : -0.58;
-      out[idx] = rx;
-      out[idx + 1] = ry * Math.cos(tilt) - rz * Math.sin(tilt);
-      out[idx + 2] = ry * Math.sin(tilt) + rz * Math.cos(tilt);
-    }
-    return out;
-  }
-
-  /* ------------------------------------------------------------------------
-     2D Canvas Electric Sparkle Overlay + Full Fallback Engine
-     ------------------------------------------------------------------------ */
-  function init2DSparkleLayer(webglActive) {
+  function initFallback2D() {
     if (!fallbackCanvas) return;
-    const ctx = fallbackCanvas.getContext('2d');
+    var ctx = fallbackCanvas.getContext('2d');
     if (!ctx) return;
 
-    let width = 0;
-    let height = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = 0;
+    var h = 0;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var stars = [];
+    var pool = ['#e0f7ff', '#00e5ff', '#0ea5e9', '#38bdf8'];
 
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      fallbackCanvas.width = Math.floor(width * dpr);
-      fallbackCanvas.height = Math.floor(height * dpr);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      fallbackCanvas.width = Math.floor(w * dpr);
+      fallbackCanvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
+    window.addEventListener('resize', resize, { passive: true });
 
-    const desktopCount = webglActive ? 34 : 120;
-    const mobileCount = webglActive ? 14 : 52;
-    const maxStars = isMobileViewport() ? mobileCount : desktopCount;
-
-    const stars = [];
-    const colorPool = ['#00e5ff', '#0ea5e9', '#38bdf8', '#e0f7ff', '#2563eb'];
-
-    for (let i = 0; i < desktopCount; i++) {
+    var count = window.innerWidth < 768 ? 48 : 95;
+    for (var i = 0; i < count; i++) {
       stars.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: webglActive ? 1.8 + Math.random() * 2.8 : 1.4 + Math.random() * 3.4,
-        vx: (Math.random() - 0.5) * 0.16,
-        vy: -0.08 - Math.random() * 0.22,
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.9 + Math.random() * 1.4,
+        vy: -0.08 - Math.random() * 0.16,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.015 + Math.random() * 0.03,
-        color: colorPool[i % colorPool.length],
-        isCross: i % 3 === 0 || webglActive
+        speed: 0.02 + Math.random() * 0.03,
+        color: pool[i % pool.length]
       });
     }
 
-    function drawFourPointStar(x, y, radius, alpha, color) {
+    function drawStar(s, alpha) {
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.translate(x, y);
-
-      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 2.2);
-      grad.addColorStop(0, '#e0f7ff');
-      grad.addColorStop(0.35, color);
+      ctx.translate(s.x, s.y);
+      var grad = ctx.createRadialGradient(0, 0, 0, 0, 0, s.r * 2.2);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.35, s.color);
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(0, 0, radius * 2.2, 0, Math.PI * 2);
+      ctx.arc(0, 0, s.r * 2.2, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#e0f7ff';
-      ctx.beginPath();
-      ctx.moveTo(0, -radius * 1.9);
-      ctx.quadraticCurveTo(radius * 0.2, -radius * 0.2, radius * 1.9, 0);
-      ctx.quadraticCurveTo(radius * 0.2, radius * 0.2, 0, radius * 1.9);
-      ctx.quadraticCurveTo(-radius * 0.2, radius * 0.2, -radius * 1.9, 0);
-      ctx.quadraticCurveTo(-radius * 0.2, -radius * 0.2, 0, -radius * 1.9);
-      ctx.closePath();
-      ctx.fill();
+      for (var r = 0; r < 2; r++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s.r * 2.6, Math.max(0.45, s.r * 0.2), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
-    let rafId = null;
     function tick() {
-      ctx.clearRect(0, 0, width, height);
-      const activeCount = isMobileViewport() ? mobileCount : maxStars;
-      const mobileDim = isMobileViewport() ? 0.42 : 0.72;
-
-      for (let i = 0; i < activeCount; i++) {
-        const s = stars[i];
-        if (!prefersReducedMotion) {
-          s.x += s.vx;
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        if (!prefersReduced) {
           s.y += s.vy;
           s.phase += s.speed;
-
-          if (s.y < -20) {
-            s.y = height + 20;
-            s.x = Math.random() * width;
+          if (s.y < -12) {
+            s.y = h + 12;
+            s.x = Math.random() * w;
           }
-          if (s.x < -20) s.x = width + 20;
-          if (s.x > width + 20) s.x = -20;
         }
-
-        const twinkle = (0.35 + 0.65 * Math.abs(Math.sin(s.phase))) * mobileDim;
-        if (s.isCross) {
-          drawFourPointStar(s.x, s.y, s.r, twinkle, s.color);
-        } else {
-          ctx.save();
-          ctx.globalAlpha = twinkle;
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r * 0.55, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
+        var alpha = 0.25 + 0.55 * Math.abs(Math.sin(s.phase));
+        drawStar(s, alpha);
       }
-
-      if (!prefersReducedMotion && !document.hidden) {
-        rafId = window.requestAnimationFrame(tick);
+      if (!prefersReduced && !document.hidden) {
+        requestAnimationFrame(tick);
       }
     }
-
-    window.addEventListener('resize', resize, { passive: true });
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && !prefersReducedMotion && !rafId) {
-        rafId = window.requestAnimationFrame(tick);
-      } else if (document.hidden && rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    });
-
     tick();
   }
 
-  /* ------------------------------------------------------------------------
-     Three.js WebGL Morphing 3D Sparkle Constellation
-     ------------------------------------------------------------------------ */
-  function initWebGLScene() {
-    const THREE = window.THREE;
-    if (!webglCanvas || typeof THREE === 'undefined') {
-      return false;
-    }
+  // Three.js WebGL Path (matches Web Mission exact size, density, needle star texture & speed)
+  var THREE = window.THREE;
+  if (!container || typeof THREE === 'undefined') {
+    initFallback2D();
+    return;
+  }
 
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas: webglCanvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance'
-      });
-    } catch (e1) {
-      try {
-        renderer = new THREE.WebGLRenderer({
-          canvas: webglCanvas,
-          alpha: true,
-          antialias: false
-        });
-      } catch (e2) {
-        return false;
-      }
-    }
-    if (!renderer || !renderer.getContext()) {
-      return false;
-    }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      48,
-      window.innerWidth / Math.max(1, window.innerHeight),
-      0.1,
-      100
-    );
-    camera.position.set(0, 0, 10.5);
-
-    const sparkleCanvas = createSparkleTexture();
-    const sparkleTex = new THREE.CanvasTexture(sparkleCanvas);
-
-    // 1) Ambient distant electric starfield
-    const starCount = isMobileViewport() ? 420 : 880;
-    const starPos = new Float32Array(starCount * 3);
-    const starColors = new Float32Array(starCount * 3);
-    const starPalette = [PALETTE.cyan, PALETTE.azure, PALETTE.cobalt, PALETTE.white];
-
-    for (let i = 0; i < starCount; i++) {
-      const idx = i * 3;
-      starPos[idx] = (Math.random() - 0.5) * 30;
-      starPos[idx + 1] = (Math.random() - 0.5) * 20;
-      starPos[idx + 2] = -2 - Math.random() * 14;
-
-      const c = starPalette[i % starPalette.length];
-      const dim = 0.5 + Math.random() * 0.5;
-      starColors[idx] = c[0] * dim;
-      starColors[idx + 1] = c[1] * dim;
-      starColors[idx + 2] = c[2] * dim;
-    }
-
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
-
-    const starMat = new THREE.PointsMaterial({
-      size: isMobileViewport() ? 0.16 : 0.21,
-      map: sparkleTex,
-      transparent: true,
-      opacity: isMobileViewport() ? 0.55 : 0.78,
-      vertexColors: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas: container.tagName === 'CANVAS' ? container : undefined,
+      alpha: true,
+      antialias: false,
+      powerPreference: 'high-performance'
     });
+  } catch (e) {
+    initFallback2D();
+    return;
+  }
 
-    const starField = new THREE.Points(starGeo, starMat);
-    scene.add(starField);
+  if (!renderer || !renderer.getContext()) {
+    initFallback2D();
+    return;
+  }
 
-    // 2) Morphing Main 3D Sparkle Sculpture
-    const morphGroup = new THREE.Group();
-    scene.add(morphGroup);
+  // Suppress 2D overlay when WebGL succeeds so no oversized 2D dots clutter text
+  if (fallbackCanvas) {
+    fallbackCanvas.style.display = 'none';
+  }
 
-    const shapeCount = isMobileViewport() ? 1050 : 1900;
-    const initialPositions = generateShapePositions(shapeName, shapeCount);
-    const currentPositions = new Float32Array(initialPositions);
-    let targetPositions = new Float32Array(initialPositions);
+  var isMobile = window.innerWidth < 768;
+  var SHAPE_COUNT = isMobile ? 950 : 1750;
+  var DUST_COUNT = isMobile ? 220 : 420;
+  var TOTAL_COUNT = SHAPE_COUNT + DUST_COUNT;
 
-    const shapeColors = new Float32Array(shapeCount * 3);
-    const baseColors = new Float32Array(shapeCount * 3);
-    const sparklePhases = new Float32Array(shapeCount);
+  function createSparkleTexture() {
+    var c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    var ctx = c.getContext('2d');
+    var center = 64;
 
-    for (let i = 0; i < shapeCount; i++) {
-      const idx = i * 3;
-      const ratio = i % 11 === 0 ? PALETTE.white : i % 3 === 0 ? PALETTE.cyan : i % 2 === 0 ? PALETTE.azure : PALETTE.cobalt;
-      baseColors[idx] = ratio[0];
-      baseColors[idx + 1] = ratio[1];
-      baseColors[idx + 2] = ratio[2];
-      shapeColors[idx] = ratio[0];
-      shapeColors[idx + 1] = ratio[1];
-      shapeColors[idx + 2] = ratio[2];
-      sparklePhases[i] = Math.random() * Math.PI * 2;
+    var grad = ctx.createRadialGradient(center, center, 0, center, center, 54);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.08, 'rgba(224, 247, 255, 0.92)');
+    grad.addColorStop(0.20, 'rgba(0, 229, 255, 0.42)');
+    grad.addColorStop(0.46, 'rgba(14, 165, 233, 0.10)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+
+    ctx.save();
+    ctx.translate(center, center);
+    for (var r = 0; r < 2; r++) {
+      ctx.rotate(Math.PI / 2);
+      var rayGrad = ctx.createLinearGradient(-58, 0, 58, 0);
+      rayGrad.addColorStop(0, 'rgba(0, 229, 255, 0)');
+      rayGrad.addColorStop(0.42, 'rgba(224, 247, 255, 0.92)');
+      rayGrad.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
+      rayGrad.addColorStop(0.58, 'rgba(224, 247, 255, 0.92)');
+      rayGrad.addColorStop(1, 'rgba(0, 229, 255, 0)');
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 58, 4.0, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
+    ctx.restore();
 
-    const shapeGeo = new THREE.BufferGeometry();
-    const posAttr = new THREE.BufferAttribute(currentPositions, 3);
-    const colAttr = new THREE.BufferAttribute(shapeColors, 3);
-    shapeGeo.setAttribute('position', posAttr);
-    shapeGeo.setAttribute('color', colAttr);
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
 
-    const shapeMat = new THREE.PointsMaterial({
-      size: isMobileViewport() ? 0.17 : 0.24,
-      map: sparkleTex,
-      transparent: true,
-      opacity: isMobileViewport() ? 0.62 : 0.92,
-      vertexColors: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    });
+  // Calm starlight dust floating across the whole canvas
+  var dustOffsets = new Float32Array(DUST_COUNT * 3);
+  for (var d = 0; d < DUST_COUNT; d++) {
+    var dIdx = d * 3;
+    dustOffsets[dIdx] = (Math.random() - 0.5) * 10.5;
+    dustOffsets[dIdx + 1] = (Math.random() - 0.5) * 6.5;
+    dustOffsets[dIdx + 2] = (Math.random() - 0.5) * 3.8;
+  }
 
-    const morphPoints = new THREE.Points(shapeGeo, shapeMat);
-    morphGroup.add(morphPoints);
+  function generateShapePositions(type) {
+    var pos = new Float32Array(TOTAL_COUNT * 3);
+    for (var i = 0; i < SHAPE_COUNT; i++) {
+      var idx = i * 3;
+      var t = i / SHAPE_COUNT;
+      var x = 0;
+      var y = 0;
+      var z = 0;
 
-    // Subtle geometric aura ring around sculpture
-    const ringGeo = new THREE.TorusGeometry(3.65, 0.012, 8, 96);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x00e5ff,
-      transparent: true,
-      opacity: isMobileViewport() ? 0.14 : 0.24
-    });
-    const auraRing = new THREE.Mesh(ringGeo, ringMat);
-    auraRing.rotation.x = Math.PI * 0.38;
-    morphGroup.add(auraRing);
-
-    // Expose live morph switcher if triggered programmatically
-    window.setSparkleShape = function (nextShape) {
-      targetPositions = generateShapePositions(nextShape, shapeCount);
-    };
-
-    function applyResponsiveLayout() {
-      const w = window.innerWidth;
-      const h = Math.max(1, window.innerHeight);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h, false);
-
-      if (w < 768) {
-        // Mobile Legibility Rule: scaled down, softened, cleanly positioned behind/around header & cards
-        morphGroup.scale.setScalar(0.66);
-        morphGroup.position.set(0, shapeName === 'sphere' ? -0.35 : 1.15, -1.6);
-        shapeMat.size = 0.17;
-        shapeMat.opacity = 0.62;
-        starMat.opacity = 0.50;
-        ringMat.opacity = 0.14;
-      } else if (w < 1100) {
-        morphGroup.scale.setScalar(0.84);
-        morphGroup.position.set(shapeName === 'sphere' ? 0.35 : 1.45, 0.55, -0.6);
-        shapeMat.size = 0.22;
-        shapeMat.opacity = 0.86;
-        starMat.opacity = 0.72;
-        ringMat.opacity = 0.20;
+      if (type === 'cube') {
+        var side = i % 6;
+        var u = (((i * 37) % 100) / 100 - 0.5) * 2.25;
+        var v = (((i * 73) % 100) / 100 - 0.5) * 2.25;
+        var half = 1.12;
+        if (side === 0) { x = half; y = u; z = v; }
+        else if (side === 1) { x = -half; y = u; z = v; }
+        else if (side === 2) { x = u; y = half; z = v; }
+        else if (side === 3) { x = u; y = -half; z = v; }
+        else if (side === 4) { x = u; y = v; z = half; }
+        else { x = u; y = v; z = -half; }
+      } else if (type === 'server' || type === 'code') {
+        // Sleek Enterprise Server Rack Silhouette (Proportional 1.05 x 2.75 x 0.9)
+        var rackPart = i % 10;
+        if (rackPart < 4) {
+          var sx = rackPart % 2 === 0 ? -0.95 : 0.95;
+          var sz = rackPart < 2 ? -0.65 : 0.65;
+          x = sx + ((((i * 17) % 100) / 100) - 0.5) * 0.1;
+          y = (t - 0.5) * 2.9;
+          z = sz + ((((i * 29) % 100) / 100) - 0.5) * 0.1;
+        } else {
+          var shelf = i % 7;
+          var sy = -1.25 + (shelf / 6) * 2.5;
+          x = ((((i * 43) % 100) / 100) - 0.5) * 1.9;
+          y = sy + ((((i * 19) % 100) / 100) - 0.5) * 0.08;
+          z = ((((i * 59) % 100) / 100) - 0.5) * 1.3;
+        }
+      } else if (type === 'network' || type === 'chart') {
+        // 5-Node Ascending Network Signal Bars / Mesh Nodes
+        var bar = i % 5;
+        var bx = (bar - 2) * 0.68 + ((((i * 29) % 100) / 100) - 0.5) * 0.28;
+        var maxH = 0.65 + bar * 0.45;
+        var by = (((i * 53) % 100) / 100) * maxH - 1.15;
+        var bz = ((((i * 61) % 100) / 100) - 0.5) * 0.42;
+        x = bx;
+        y = by;
+        z = bz;
+      } else if (type === 'helix') {
+        // Telecom & Fiber Double Helix
+        var strand = i % 2 === 0 ? 1 : -1;
+        var angle = t * Math.PI * 6 + (strand === -1 ? Math.PI : 0);
+        var hRad = 1.02;
+        x = Math.cos(angle) * hRad + ((((i * 17) % 100) / 100) - 0.5) * 0.14;
+        y = (t - 0.5) * 3.25;
+        z = Math.sin(angle) * hRad + ((((i * 23) % 100) / 100) - 0.5) * 0.14;
       } else {
-        morphGroup.scale.setScalar(1.0);
-        morphGroup.position.set(shapeName === 'sphere' ? 0.25 : 2.25, shapeName === 'sphere' ? 0.25 : 0.85, 0);
-        shapeMat.size = 0.26;
-        shapeMat.opacity = 0.94;
-        starMat.opacity = 0.78;
-        ringMat.opacity = 0.24;
+        // Fibonacci Electric Starlight Sphere (Web Mission r = 1.65)
+        var phi = Math.acos(1 - 2 * ((i + 0.5) / SHAPE_COUNT));
+        var theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        var radius = 1.65;
+        x = radius * Math.sin(phi) * Math.cos(theta);
+        y = radius * Math.sin(phi) * Math.sin(theta);
+        z = radius * Math.cos(phi);
       }
+
+      pos[idx] = x;
+      pos[idx + 1] = y;
+      pos[idx + 2] = z;
     }
 
-    applyResponsiveLayout();
-    window.addEventListener('resize', applyResponsiveLayout, { passive: true });
+    for (var j = 0; j < DUST_COUNT; j++) {
+      var src = j * 3;
+      var dst = (SHAPE_COUNT + j) * 3;
+      pos[dst] = dustOffsets[src];
+      pos[dst + 1] = dustOffsets[src + 1];
+      pos[dst + 2] = dustOffsets[src + 2];
+    }
+    return pos;
+  }
 
-    // Pointer Parallax & Scroll Reactivity
-    let pointerX = 0;
-    let pointerY = 0;
-    let smoothX = 0;
-    let smoothY = 0;
-    let scrollProgress = 0;
+  var shapeCache = {
+    sphere: generateShapePositions('sphere'),
+    server: generateShapePositions('server'),
+    code: generateShapePositions('server'),
+    network: generateShapePositions('network'),
+    chart: generateShapePositions('network'),
+    helix: generateShapePositions('helix'),
+    cube: generateShapePositions('cube')
+  };
 
-    window.addEventListener(
-      'pointermove',
-      function (ev) {
-        pointerX = (ev.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-        pointerY = (ev.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-      },
-      { passive: true }
-    );
+  var targetPositions = shapeCache[initialShape] || shapeCache.sphere;
 
-    window.addEventListener(
-      'scroll',
-      function () {
-        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        scrollProgress = Math.min(1, Math.max(0, window.scrollY / docH));
-      },
-      { passive: true }
-    );
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(46, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 100);
+  camera.position.set(0, 0, isMobile ? 6.2 : 5.1);
 
-    let rafId = null;
-    const clock = new THREE.Clock();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  if (container.tagName !== 'CANVAS') {
+    container.appendChild(renderer.domElement);
+  }
 
-    function animate() {
-      if (document.hidden) {
-        rafId = null;
+  var currentPositions = new Float32Array(TOTAL_COUNT * 3);
+  var colors = new Float32Array(TOTAL_COUNT * 3);
+  var baseColors = new Float32Array(TOTAL_COUNT * 3);
+
+  var cWhiteCyan = new THREE.Color('#e0f7ff');
+  var cElectricCyan = new THREE.Color('#00e5ff');
+  var cAzure = new THREE.Color('#0ea5e9');
+
+  for (var k = 0; k < TOTAL_COUNT; k++) {
+    var kIdx = k * 3;
+    currentPositions[kIdx] = targetPositions[kIdx];
+    currentPositions[kIdx + 1] = targetPositions[kIdx + 1];
+    currentPositions[kIdx + 2] = targetPositions[kIdx + 2];
+
+    var mix = Math.random();
+    var col = mix > 0.72 ? cWhiteCyan : mix > 0.30 ? cElectricCyan : cAzure;
+    baseColors[kIdx] = colors[kIdx] = col.r;
+    baseColors[kIdx + 1] = colors[kIdx + 1] = col.g;
+    baseColors[kIdx + 2] = colors[kIdx + 2] = col.b;
+  }
+
+  var geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(currentPositions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  var material = new THREE.PointsMaterial({
+    size: isMobile ? 0.135 : 0.145,
+    map: createSparkleTexture(),
+    vertexColors: true,
+    transparent: true,
+    opacity: 1.0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+
+  var points = new THREE.Points(geometry, material);
+  points.position.x = isMobile ? 0 : 1.15;
+  points.position.y = isMobile ? 0.45 : 0;
+  scene.add(points);
+
+  // Scroll-Driven Shape Morphing Across Sections/Cards with [data-service-shape]
+  var scrollTargets = Array.prototype.slice.call(document.querySelectorAll('[data-service-shape]'));
+  if (scrollTargets.length > 0) {
+    var updateScrollShape = function () {
+      if (window.scrollY < 160) {
+        targetPositions = shapeCache[initialShape] || shapeCache.sphere;
         return;
       }
-
-      const t = clock.getElapsedTime();
-      smoothX += (pointerX - smoothX) * 0.05;
-      smoothY += (pointerY - smoothY) * 0.05;
-
-      // Smooth morph interpolation & subtle twinkling sparkle shimmer
-      const posArr = posAttr.array;
-      const colArr = colAttr.array;
-      let needsPosUpdate = false;
-
-      for (let i = 0; i < shapeCount; i++) {
-        const idx = i * 3;
-        const dx = targetPositions[idx] - posArr[idx];
-        const dy = targetPositions[idx + 1] - posArr[idx + 1];
-        const dz = targetPositions[idx + 2] - posArr[idx + 2];
-
-        if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001 || Math.abs(dz) > 0.001) {
-          posArr[idx] += dx * 0.06;
-          posArr[idx + 1] += dy * 0.06;
-          posArr[idx + 2] += dz * 0.06;
-          needsPosUpdate = true;
+      var vh = window.innerHeight * 0.48;
+      var bestEl = null;
+      var bestDist = Infinity;
+      for (var s = 0; s < scrollTargets.length; s++) {
+        var rect = scrollTargets[s].getBoundingClientRect();
+        var center = rect.top + rect.height * 0.5;
+        var dist = Math.abs(center - vh);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestEl = scrollTargets[s];
         }
-
-        const twinkle = 0.72 + 0.42 * Math.sin(t * 2.1 + sparklePhases[i]);
-        colArr[idx] = Math.min(1, baseColors[idx] * twinkle);
-        colArr[idx + 1] = Math.min(1, baseColors[idx + 1] * twinkle);
-        colArr[idx + 2] = Math.min(1, baseColors[idx + 2] * twinkle);
       }
-
-      if (needsPosUpdate) {
-        posAttr.needsUpdate = true;
+      if (bestEl) {
+        var nextShape = bestEl.getAttribute('data-service-shape');
+        if (shapeCache[nextShape]) {
+          targetPositions = shapeCache[nextShape];
+        }
       }
-      colAttr.needsUpdate = true;
+    };
+    window.addEventListener('scroll', updateScrollShape, { passive: true });
+    updateScrollShape();
+  }
 
-      if (!prefersReducedMotion) {
-        morphGroup.rotation.y = t * 0.16 + smoothX * 0.38 + scrollProgress * 1.15;
-        morphGroup.rotation.x = Math.sin(t * 0.3) * 0.12 - smoothY * 0.25;
-        auraRing.rotation.z = t * 0.22;
-        starField.rotation.y = -t * 0.025 + smoothX * 0.08;
-        starField.rotation.x = smoothY * 0.06;
-      }
+  window.setSparkleShape = function (nextShape) {
+    if (shapeCache[nextShape]) {
+      targetPositions = shapeCache[nextShape];
+    }
+  };
 
-      camera.position.x = smoothX * 0.45;
-      camera.position.y = -smoothY * 0.32 - scrollProgress * 0.55;
-      camera.lookAt(0, 0, 0);
+  var mouseX = 0;
+  var mouseY = 0;
+  window.addEventListener(
+    'pointermove',
+    function (e) {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 0.55;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 0.45;
+    },
+    { passive: true }
+  );
 
-      renderer.render(scene, camera);
+  window.addEventListener(
+    'resize',
+    function () {
+      var mobileNow = window.innerWidth < 768;
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      camera.position.z = mobileNow ? 6.2 : 5.1;
+      camera.updateProjectionMatrix();
+      points.position.x = mobileNow ? 0 : 1.15;
+      points.position.y = mobileNow ? 0.45 : 0;
+      material.size = mobileNow ? 0.135 : 0.145;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+    },
+    { passive: true }
+  );
 
-      if (!prefersReducedMotion) {
-        rafId = window.requestAnimationFrame(animate);
-      }
+  var clock = new THREE.Clock();
+  function animate() {
+    if (document.hidden || prefersReduced) return;
+    requestAnimationFrame(animate);
+
+    var t = clock.getElapsedTime();
+    var posAttr = geometry.attributes.position;
+    var colAttr = geometry.attributes.color;
+    var arr = posAttr.array;
+    var colArr = colAttr.array;
+
+    for (var i = 0; i < TOTAL_COUNT; i++) {
+      var idx = i * 3;
+      var isDust = i >= SHAPE_COUNT;
+      var wave = Math.sin(t * (isDust ? 0.9 : 1.5) + i * 0.13);
+      var tx = targetPositions[idx] + (isDust ? Math.cos(t * 0.4 + i) * 0.18 : 0);
+      var ty = targetPositions[idx + 1] + wave * (isDust ? 0.15 : 0.035);
+      var tz = targetPositions[idx + 2];
+
+      arr[idx] += (tx - arr[idx]) * 0.065;
+      arr[idx + 1] += (ty - arr[idx + 1]) * 0.065;
+      arr[idx + 2] += (tz - arr[idx + 2]) * 0.065;
+
+      var twinkle = 0.72 + 0.42 * Math.sin(t * 3.4 + i * 0.77);
+      colArr[idx] = Math.min(1, baseColors[idx] * twinkle);
+      colArr[idx + 1] = Math.min(1, baseColors[idx + 1] * twinkle);
+      colArr[idx + 2] = Math.min(1, baseColors[idx + 2] * twinkle);
     }
 
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && !prefersReducedMotion && !rafId) {
-        clock.getDelta();
-        rafId = window.requestAnimationFrame(animate);
-      }
-    });
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
 
+    var scrollFactor = window.scrollY * 0.0009;
+    points.rotation.y = t * 0.24 + mouseX * 0.65 + scrollFactor;
+    points.rotation.x = Math.sin(t * 0.2) * 0.14 - mouseY * 0.5;
+
+    renderer.render(scene, camera);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !prefersReduced) {
+      clock.getDelta();
+      requestAnimationFrame(animate);
+    }
+  });
+
+  if (prefersReduced) {
+    renderer.render(scene, camera);
+  } else {
     animate();
-    return true;
   }
-
-  const webglActive = initWebGLScene();
-  if (!webglActive && webglCanvas) {
-    webglCanvas.style.display = 'none';
-  }
-  init2DSparkleLayer(webglActive);
 })();

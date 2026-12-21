@@ -1,18 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
-  <rect width="320" height="200" rx="14" fill="#060d1c"/>
-  <!-- VoIP / GSM Gateway unit -->
-  <line x1="78" y1="68" x2="78" y2="30" stroke="#00e5ff" stroke-width="3" stroke-linecap="round"/>
-  <line x1="242" y1="68" x2="242" y2="30" stroke="#00e5ff" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="78" cy="28" r="4" fill="#e0f7ff"/><circle cx="242" cy="28" r="4" fill="#e0f7ff"/>
-  <rect x="52" y="68" width="216" height="68" rx="10" fill="#09162e" stroke="#00e5ff" stroke-opacity="0.65" stroke-width="1.6"/>
-  <!-- FXO / FXS ports -->
-  <rect x="72" y="92" width="22" height="22" rx="4" fill="#040b18" stroke="#0ea5e9"/>
-  <rect x="102" y="92" width="22" height="22" rx="4" fill="#040b18" stroke="#0ea5e9"/>
-  <rect x="132" y="92" width="22" height="22" rx="4" fill="#040b18" stroke="#0ea5e9"/>
-  <rect x="162" y="92" width="22" height="22" rx="4" fill="#040b18" stroke="#0ea5e9"/>
-  <rect x="196" y="88" width="52" height="30" rx="5" fill="#0d2347" stroke="#00e5ff"/>
-  <path d="M204 103 L214 103 L218 94 L224 112 L230 98 L234 103 L242 103" fill="none" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="83" cy="82" r="2.2" fill="#00e5ff"/><circle cx="113" cy="82" r="2.2" fill="#00e5ff"/>
-  <circle cx="143" cy="82" r="2.2" fill="#e0f7ff"/><circle cx="173" cy="82" r="2.2" fill="#00e5ff"/>
-  <path d="M160 144 L162 150 L168 152 L162 154 L160 160 L158 154 L152 152 L158 150 Z" fill="#e0f7ff"/>
+  <defs>
+    <radialGradient id="g-bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#0f2342"/>
+      <stop offset="70%" stop-color="#050b18"/>
+      <stop offset="100%" stop-color="#02050b"/>
+    </radialGradient>
+    <linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3459"/>
+      <stop offset="100%" stop-color="#081224"/>
+    </linearGradient>
+    <filter id="g-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="320" height="200" fill="url(#g-bg)"/>
+  <ellipse cx="160" cy="166" rx="108" ry="12" fill="#00e5ff" opacity="0.16"/>
+  <!-- Dual High-Gain GSM / VoIP Antennas -->
+  <rect x="68" y="34" width="8" height="58" rx="4" fill="#183258" stroke="#00e5ff" stroke-opacity="0.7"/>
+  <rect x="244" y="34" width="8" height="58" rx="4" fill="#183258" stroke="#00e5ff" stroke-opacity="0.7"/>
+  <path d="M56 38 A18 18 0 0 1 88 38" fill="none" stroke="#00e5ff" stroke-width="1.6" filter="url(#g-glow)"/>
+  <path d="M232 38 A18 18 0 0 1 264 38" fill="none" stroke="#00e5ff" stroke-width="1.6" filter="url(#g-glow)"/>
+  <!-- Enterprise FXO/FXS Rack Gateway -->
+  <rect x="44" y="88" width="232" height="60" rx="8" fill="url(#g-box)" stroke="#00e5ff" stroke-opacity="0.72" stroke-width="1.6"/>
+  <rect x="58" y="102" width="110" height="32" rx="4" fill="#040b18" stroke="#0ea5e9" stroke-opacity="0.45"/>
+  <!-- FXO/FXS Port Slots -->
+  <g fill="#0b1f3b" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1">
+    <rect x="66" y="110" width="14" height="16" rx="2"/><rect x="86" y="110" width="14" height="16" rx="2"/>
+    <rect x="106" y="110" width="14" height="16" rx="2"/><rect x="126" y="110" width="14" height="16" rx="2"/>
+    <rect x="146" y="110" width="14" height="16" rx="2"/>
+  </g>
+  <!-- Telemetry LEDs -->
+  <circle cx="192" cy="112" r="3.2" fill="#00e5ff" filter="url(#g-glow)"/>
+  <circle cx="208" cy="112" r="3.2" fill="#e0f7ff" filter="url(#g-glow)"/>
+  <circle cx="224" cy="112" r="3.2" fill="#0ea5e9"/>
+  <circle cx="240" cy="112" r="3.2" fill="#00e5ff"/>
+  <rect x="188" y="124" width="68" height="7" rx="3" fill="#040b18" stroke="#38bdf8" stroke-opacity="0.4"/>
 </svg>

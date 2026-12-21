@@ -1,13 +1,49 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
-  <rect width="320" height="200" rx="14" fill="#060d1c"/>
-  <!-- Cyber Shield -->
-  <path d="M160 28 L224 54 L224 102 C224 140, 196 164, 160 176 C124 164, 96 140, 96 102 L96 54 Z"
-        fill="#09162e" stroke="#00e5ff" stroke-width="2"/>
-  <path d="M160 42 L210 62 L210 102 C210 132, 188 151, 160 162 C132 151, 110 132, 110 102 L110 62 Z"
-        fill="#0d2347" stroke="#38bdf8" stroke-opacity="0.5"/>
-  <!-- Checkmark / Lock core -->
-  <path d="M138 102 L154 118 L186 84" fill="none" stroke="#e0f7ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="160" cy="100" r="46" fill="none" stroke="#00e5ff" stroke-opacity="0.2" stroke-dasharray="6 6"/>
-  <path d="M248 44 L250 50 L256 52 L250 54 L248 60 L246 54 L240 52 L246 50 Z" fill="#e0f7ff"/>
-  <path d="M68 128 L70 133 L75 135 L70 137 L68 142 L66 137 L61 135 L66 133 Z" fill="#00e5ff"/>
+  <defs>
+    <radialGradient id="bg-g" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#0e2242"/>
+      <stop offset="65%" stop-color="#060d1c"/>
+      <stop offset="100%" stop-color="#03060e"/>
+    </radialGradient>
+    <linearGradient id="shield-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#193b6e" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#0b1830" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#061024" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="edge-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f7ff"/>
+      <stop offset="45%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <filter id="neon" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="320" height="200" fill="url(#bg-g)"/>
+  <ellipse cx="160" cy="174" rx="86" ry="12" fill="#00e5ff" opacity="0.16"/>
+  <!-- Hex cyber backdrop grid -->
+  <g stroke="#0ea5e9" stroke-opacity="0.18" fill="none" stroke-width="1">
+    <path d="M52 46 L72 34 L92 46 L92 70 L72 82 L52 70 Z"/>
+    <path d="M228 46 L248 34 L268 46 L268 70 L248 82 L228 70 Z"/>
+    <path d="M40 120 L60 108 L80 120 L80 144 L60 156 L40 144 Z"/>
+    <path d="M240 120 L260 108 L280 120 L280 144 L260 156 L240 144 Z"/>
+  </g>
+  <!-- 3D Glass Security Shield -->
+  <path d="M160 28 L216 49 L216 98 C216 135 190 159 160 172 C130 159 104 135 104 98 L104 49 Z" fill="url(#shield-g)" stroke="url(#edge-g)" stroke-width="2.4" filter="url(#neon)"/>
+  <path d="M160 39 L204 56 L204 97 C204 127 183 147 160 158 C137 147 116 127 116 97 L116 56 Z" fill="none" stroke="#00e5ff" stroke-opacity="0.35" stroke-width="1.2"/>
+  <path d="M160 28 L160 172" stroke="#00e5ff" stroke-opacity="0.16" stroke-width="1"/>
+  <!-- Verification Checkmark -->
+  <path d="M137 100 L153 116 L186 81" fill="none" stroke="#e0f7ff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon)"/>
+  <!-- Floating Cyan Node Connections -->
+  <g stroke="#00e5ff" stroke-opacity="0.45" stroke-width="1.2">
+    <line x1="72" y1="58" x2="104" y2="72"/>
+    <line x1="248" y1="58" x2="216" y2="72"/>
+    <line x1="60" y1="132" x2="109" y2="122"/>
+    <line x1="260" y1="132" x2="211" y2="122"/>
+  </g>
+  <circle cx="72" cy="58" r="3" fill="#00e5ff"/>
+  <circle cx="248" cy="58" r="3" fill="#00e5ff"/>
+  <circle cx="60" cy="132" r="2.5" fill="#e0f7ff"/>
+  <circle cx="260" cy="132" r="2.5" fill="#e0f7ff"/>
 </svg>

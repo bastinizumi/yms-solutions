@@ -1,14 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
-  <rect width="320" height="200" rx="14" fill="#060d1c"/>
-  <!-- Toner Cartridge Cylinder -->
-  <rect x="58" y="64" width="204" height="54" rx="14" fill="#09152b" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
-  <rect x="76" y="76" width="142" height="30" rx="6" fill="#0d2347" stroke="#0ea5e9" stroke-opacity="0.5"/>
-  <circle cx="238" cy="91" r="14" fill="#050c1a" stroke="#00e5ff" stroke-width="1.5"/>
-  <circle cx="238" cy="91" r="5" fill="#00e5ff"/>
-  <!-- CMYK / Electric Cyan Ink Droplets -->
-  <path d="M108 134 C108 134, 120 150, 120 158 A12 12 0 1 1 96 158 C96 150, 108 134, 108 134 Z" fill="#00e5ff" fill-opacity="0.85"/>
-  <path d="M148 134 C148 134, 160 150, 160 158 A12 12 0 1 1 136 158 C136 150, 148 134, 148 134 Z" fill="#0ea5e9" fill-opacity="0.85"/>
-  <path d="M188 134 C188 134, 200 150, 200 158 A12 12 0 1 1 176 158 C176 150, 188 134, 188 134 Z" fill="#2563eb" fill-opacity="0.9"/>
-  <path d="M228 134 C228 134, 240 150, 240 158 A12 12 0 1 1 216 158 C216 150, 228 134, 228 134 Z" fill="#e0f7ff" fill-opacity="0.85"/>
-  <path d="M74 36 L76 42 L82 44 L76 46 L74 52 L72 46 L66 44 L72 42 Z" fill="#e0f7ff"/>
+  <defs>
+    <radialGradient id="t-bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#0f2342"/>
+      <stop offset="70%" stop-color="#050b18"/>
+      <stop offset="100%" stop-color="#02050b"/>
+    </radialGradient>
+    <linearGradient id="t-cyl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#223556"/>
+      <stop offset="50%" stop-color="#0d182d"/>
+      <stop offset="100%" stop-color="#060c18"/>
+    </linearGradient>
+    <filter id="t-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="320" height="200" fill="url(#t-bg)"/>
+  <ellipse cx="160" cy="166" rx="108" ry="12" fill="#00e5ff" opacity="0.16"/>
+  <!-- Laser Toner Cartridge Drum Assembly -->
+  <rect x="48" y="88" width="168" height="44" rx="10" fill="url(#t-cyl)" stroke="#00e5ff" stroke-opacity="0.65" stroke-width="1.6"/>
+  <rect x="64" y="96" width="136" height="14" rx="3" fill="#091529" stroke="#38bdf8" stroke-opacity="0.4"/>
+  <!-- Cyan OPC Drum Roller Sheen -->
+  <rect x="72" y="114" width="120" height="10" rx="5" fill="#00e5ff" opacity="0.68" filter="url(#t-glow)"/>
+  <rect x="38" y="96" width="14" height="28" rx="4" fill="#13294b" stroke="#0ea5e9" stroke-opacity="0.6"/>
+  <rect x="212" y="96" width="14" height="28" rx="4" fill="#13294b" stroke="#0ea5e9" stroke-opacity="0.6"/>
+  <!-- High-Yield Ink Bottles (CMYK Accent) -->
+  <rect x="242" y="54" width="34" height="78" rx="7" fill="url(#t-cyl)" stroke="#0ea5e9" stroke-opacity="0.65" stroke-width="1.5"/>
+  <rect x="249" y="42" width="20" height="13" rx="3" fill="#00e5ff" opacity="0.85"/>
+  <rect x="248" y="84" width="22" height="32" rx="3" fill="#00e5ff" opacity="0.22" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <circle cx="259" cy="100" r="5" fill="#e0f7ff" filter="url(#t-glow)"/>
 </svg>

@@ -155,6 +155,22 @@
   }
 
   /* ------------------------------------------------------------------------
+     5b. Interactive Cursor Spotlight Glow on Glass Cards (--mx / --my)
+     ------------------------------------------------------------------------ */
+  var interactiveCards = document.querySelectorAll('.glass-card--interactive');
+  interactiveCards.forEach(function (card) {
+    card.addEventListener(
+      'pointermove',
+      function (ev) {
+        var rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ev.clientX - rect.left + 'px');
+        card.style.setProperty('--my', ev.clientY - rect.top + 'px');
+      },
+      { passive: true }
+    );
+  });
+
+  /* ------------------------------------------------------------------------
      6. Live IST Studio Clock in Footer (#ist-time)
      ------------------------------------------------------------------------ */
   const istTimeEl = document.getElementById('ist-time');
@@ -196,6 +212,9 @@
         card.classList.toggle('is-hidden', !matches);
         if (matches) {
           card.classList.add('is-visible');
+          card.classList.remove('is-filter-enter');
+          void card.offsetWidth;
+          card.classList.add('is-filter-enter');
           visibleCount += 1;
         }
       });

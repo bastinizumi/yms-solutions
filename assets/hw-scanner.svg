@@ -1,15 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
-  <rect width="320" height="200" rx="14" fill="#060d1c"/>
-  <!-- Scanner flatbed open lid -->
-  <path d="M74 88 L112 36 L246 36 L218 88 Z" fill="#0d1d3b" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.5"/>
-  <!-- Document sheet being scanned -->
-  <rect x="106" y="48" width="94" height="58" rx="3" fill="#09152b" stroke="#00e5ff" stroke-opacity="0.45"/>
-  <!-- Cyan laser scan bar -->
-  <line x1="88" y1="96" x2="232" y2="96" stroke="#00e5ff" stroke-width="3"/>
-  <line x1="88" y1="96" x2="232" y2="96" stroke="#e0f7ff" stroke-width="1"/>
-  <!-- Scanner base -->
-  <rect x="64" y="102" width="192" height="54" rx="10" fill="#09152b" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
-  <rect x="92" y="122" width="136" height="12" rx="4" fill="#040914" stroke="#0ea5e9" stroke-opacity="0.45"/>
-  <circle cx="234" cy="128" r="4" fill="#00e5ff"/>
-  <path d="M254 44 L256 50 L262 52 L256 54 L254 60 L252 54 L246 52 L252 50 Z" fill="#e0f7ff"/>
+  <defs>
+    <radialGradient id="s-bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#0e2242"/>
+      <stop offset="70%" stop-color="#050b18"/>
+      <stop offset="100%" stop-color="#02050b"/>
+    </radialGradient>
+    <linearGradient id="s-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b203f"/>
+      <stop offset="100%" stop-color="#040b18"/>
+    </linearGradient>
+    <filter id="s-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="320" height="200" fill="url(#s-bg)"/>
+  <ellipse cx="160" cy="172" rx="108" ry="12" fill="#00e5ff" opacity="0.16"/>
+  <!-- Open Scanner Lid (Perspective Angled) -->
+  <path d="M58 96 L94 34 L250 34 L224 96 Z" fill="#132647" stroke="#0ea5e9" stroke-opacity="0.65" stroke-width="1.5"/>
+  <path d="M72 88 L100 42 L238 42 L216 88 Z" fill="#09152c" stroke="#38bdf8" stroke-opacity="0.35"/>
+  <!-- Scanner Glass Bed Base -->
+  <path d="M46 102 L274 102 L262 152 L58 152 Z" fill="#0c1931" stroke="#00e5ff" stroke-opacity="0.65" stroke-width="1.6"/>
+  <path d="M62 108 L258 108 L248 136 L72 136 Z" fill="url(#s-glass)" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <!-- Document Being Scanned -->
+  <path d="M104 111 L216 111 L210 132 L110 132 Z" fill="#d9f4ff" opacity="0.9"/>
+  <!-- Glowing Electric Cyan Optical Scan Beam -->
+  <line x1="158" y1="106" x2="152" y2="138" stroke="#00e5ff" stroke-width="4" filter="url(#s-glow)"/>
+  <line x1="158" y1="106" x2="152" y2="138" stroke="#ffffff" stroke-width="1.5"/>
+  <!-- Control Indicator Buttons -->
+  <circle cx="242" cy="144" r="3.5" fill="#00e5ff" filter="url(#s-glow)"/>
+  <circle cx="228" cy="144" r="2.5" fill="#0ea5e9"/>
 </svg>
