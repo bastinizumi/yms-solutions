@@ -6,9 +6,17 @@
   'use strict';
 
   /* ------------------------------------------------------------------------
-     1. Fixed Navbar Scroll State
+     1. Fixed Navbar Scroll State & Scroll Progress Hairline
      ------------------------------------------------------------------------ */
   const navbar = document.querySelector('.navbar');
+  let progressBar = document.querySelector('.navbar__progress');
+  if (navbar && !progressBar) {
+    progressBar = document.createElement('span');
+    progressBar.className = 'navbar__progress';
+    progressBar.setAttribute('aria-hidden', 'true');
+    navbar.appendChild(progressBar);
+  }
+
   function updateNavbarScroll() {
     if (!navbar) return;
     if (window.scrollY > 18) {
@@ -16,8 +24,14 @@
     } else {
       navbar.classList.remove('is-scrolled');
     }
+    if (progressBar) {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+      progressBar.style.width = pct.toFixed(2) + '%';
+    }
   }
   window.addEventListener('scroll', updateNavbarScroll, { passive: true });
+  window.addEventListener('resize', updateNavbarScroll, { passive: true });
   updateNavbarScroll();
 
   /* ------------------------------------------------------------------------
@@ -155,19 +169,45 @@
   }
 
   /* ------------------------------------------------------------------------
-     5b. Interactive Cursor Spotlight Glow on Glass Cards (--mx / --my)
+     5b. Interactive Cursor Spotlight, 3D Card Tilt & Hover Shape Morph
      ------------------------------------------------------------------------ */
+  var canTilt =
+    window.matchMedia &&
+    window.matchMedia('(pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   var interactiveCards = document.querySelectorAll('.glass-card--interactive');
   interactiveCards.forEach(function (card) {
     card.addEventListener(
       'pointermove',
       function (ev) {
         var rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', ev.clientX - rect.left + 'px');
-        card.style.setProperty('--my', ev.clientY - rect.top + 'px');
+        var x = ev.clientX - rect.left;
+        var y = ev.clientY - rect.top;
+        card.style.setProperty('--mx', x + 'px');
+        card.style.setProperty('--my', y + 'px');
+
+        if (canTilt && ev.pointerType === 'mouse' && rect.width > 0 && rect.height > 0) {
+          var nx = (x / rect.width) * 2 - 1;
+          var ny = (y / rect.height) * 2 - 1;
+          card.style.setProperty('--rx', (-ny * 4.2).toFixed(2) + 'deg');
+          card.style.setProperty('--ry', (nx * 4.2).toFixed(2) + 'deg');
+        }
       },
       { passive: true }
     );
+
+    card.addEventListener('pointerenter', function () {
+      var hoverShape = card.getAttribute('data-hover-shape');
+      if (hoverShape && typeof window.setSparkleShape === 'function') {
+        window.setSparkleShape(hoverShape);
+      }
+    });
+
+    card.addEventListener('pointerleave', function () {
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+    });
   });
 
   /* ------------------------------------------------------------------------
