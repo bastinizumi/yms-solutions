@@ -45,38 +45,41 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Pre-Rendered 4-Point Star Sprites (Zero per-frame gradient allocations!)
+     2. High-Res 96x96 Pre-Rendered 4-Point Star Sprites (Exact f668e85 glow!)
      ------------------------------------------------------------------------ */
-  function makeStarSprite(core, glow) {
+  function makeStarSprite(glowColor) {
     var c = document.createElement('canvas');
-    c.width = 64;
-    c.height = 64;
+    c.width = 96;
+    c.height = 96;
     var g = c.getContext('2d');
     if (!g) return c;
-    var cx = 32;
-    var rg = g.createRadialGradient(cx, cx, 0, cx, cx, 28);
-    rg.addColorStop(0, core);
-    rg.addColorStop(0.22, glow);
-    rg.addColorStop(0.54, 'rgba(14, 165, 233, 0.14)');
-    rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    var cx = 48;
+    var rg = g.createRadialGradient(cx, cx, 0, cx, cx, 42);
+    rg.addColorStop(0, '#ffffff');
+    rg.addColorStop(0.20, glowColor);
+    rg.addColorStop(0.45, 'rgba(0, 229, 255, 0.22)');
+    rg.addColorStop(1, 'rgba(0, 229, 255, 0)');
     g.fillStyle = rg;
-    g.fillRect(0, 0, 64, 64);
+    g.fillRect(0, 0, 96, 96);
 
-    g.fillStyle = core;
+    // Crisp needle-sharp 4-point star flare matching original catalog-video.html
+    var r = 44;
+    var inner = r * 0.14;
+    g.fillStyle = '#f0fbff';
     g.beginPath();
-    g.moveTo(cx, 3);
-    g.quadraticCurveTo(cx + 3.2, cx - 3.2, 61, cx);
-    g.quadraticCurveTo(cx + 3.2, cx + 3.2, cx, 61);
-    g.quadraticCurveTo(cx - 3.2, cx + 3.2, 3, cx);
-    g.quadraticCurveTo(cx - 3.2, cx - 3.2, cx, 3);
+    g.moveTo(cx, cx - r);
+    g.quadraticCurveTo(cx + inner, cx - inner, cx + r, cx);
+    g.quadraticCurveTo(cx + inner, cx + inner, cx, cx + r);
+    g.quadraticCurveTo(cx - inner, cx + inner, cx - r, cx);
+    g.quadraticCurveTo(cx - inner, cx - inner, cx, cx - r);
     g.closePath();
     g.fill();
     return c;
   }
 
-  var sprWhite = makeStarSprite('#ffffff', 'rgba(195, 248, 255, 0.95)');
-  var sprCyan  = makeStarSprite('#eefbff', 'rgba(0, 229, 255, 0.9)');
-  var sprBlue  = makeStarSprite('#dff4ff', 'rgba(56, 189, 248, 0.85)');
+  var sprWhite = makeStarSprite('rgba(240, 251, 255, 0.96)');
+  var sprCyan  = makeStarSprite('rgba(0, 229, 255, 0.92)');
+  var sprBlue  = makeStarSprite('rgba(56, 189, 248, 0.88)');
 
   /* ------------------------------------------------------------------------
      3. Normalized Blueprint Shape Geometry (Shared Across Every Slot)
@@ -121,6 +124,10 @@
       L(-0.12, 0.14, -0.34, 0.56);
       R(-0.62, 0.52, 0.10, 0.54);
       L(-0.34, 0.56, -0.57, 0.56);
+      // Exact FOV cone lines from first catalog-video.html design
+      L(0.50, -0.08, 1.02, -0.46);
+      L(0.50, -0.08, 1.02, 0.30);
+      L(1.02, -0.46, 1.02, 0.30);
     } else if (name === 'network') {
       R(0, 0.24, 1.32, 0.26);
       for (var p = 0; p < 8; p++) R(-0.50 + p * 0.143, 0.24, 0.09, 0.10);
@@ -177,7 +184,7 @@
     return segs;
   }
 
-  var SPARK_COUNT = 210;
+  var SPARK_COUNT = 520;
   var SHAPES = {};
   SHAPE_ORDER.forEach(function (key) {
     var segs = buildBlueprint(key);
@@ -352,16 +359,29 @@
         var cx = w * 0.5 + pointer.nx * 8;
         var cy = h * 0.5 + pointer.ny * 6;
         var s = Math.min(w, h) * 0.39;
-        var rot = Math.sin(t * 1.45) * 0.06 + pointer.nx * 0.16;
+        var rot = Math.sin(t * 2.2) * 0.04 + pointer.nx * 0.15;
         var cosR = Math.cos(rot), sinR = Math.sin(rot);
 
-        // Soft glowing core aura behind hologram
-        var aura = ctx.createRadialGradient(cx, cy, s * 0.06, cx, cy, s * 1.38);
-        aura.addColorStop(0, 'rgba(0, 229, 255, 0.22)');
-        aura.addColorStop(0.55, 'rgba(14, 165, 233, 0.08)');
+        // Soft obsidian-cyan radial aura matching original catalog-video.html
+        var aura = ctx.createRadialGradient(cx, cy, s * 0.05, cx, cy, s * 1.48);
+        aura.addColorStop(0, 'rgba(10, 38, 72, 0.58)');
+        aura.addColorStop(0.50, 'rgba(4, 14, 28, 0.22)');
         aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = aura;
         ctx.fillRect(0, 0, w, h);
+
+        // Subtle moving tech grid matching first sparkle video design
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.055)';
+        ctx.lineWidth = 1;
+        var gStep = 44;
+        var gx0 = (t * 22) % gStep;
+        var gy0 = (t * 11) % gStep;
+        ctx.beginPath();
+        for (var gx = gx0; gx < w; gx += gStep) { ctx.moveTo(gx, 0); ctx.lineTo(gx, h); }
+        for (var gy = gy0; gy < h; gy += gStep) { ctx.moveTo(0, gy); ctx.lineTo(w, gy); }
+        ctx.stroke();
+        ctx.restore();
 
         ctx.globalCompositeOperation = 'lighter';
 
@@ -475,16 +495,16 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Pre-rendered 4-point sparkle particle sprites morphing along silhouette
-        var swirl = Math.sin(morph * Math.PI) * 0.22;
-        var baseStar = Math.max(10, s * 0.19);
+        // Exact dense 520-star sparkle silhouette from first catalog-video.html design!
+        var swirl = Math.sin(morph * Math.PI) * 0.14;
+        var unit = Math.max(0.75, s / 100);
         for (var i = 0; i < SPARK_COUNT; i++) {
           var a = prvS.pts[i];
           var b = curS.pts[i];
           var mx = a[0] + (b[0] - a[0]) * morph;
           var my = a[1] + (b[1] - a[1]) * morph;
-          var px = cx + (mx * cosR - my * sinR) * s + Math.sin(t * 5 + i) * swirl * s * 0.7;
-          var py = cy + (mx * sinR + my * cosR) * s + Math.cos(t * 4 + i) * swirl * s * 0.7;
+          var px = cx + (mx * cosR - my * sinR) * s + Math.sin(t * 6 + i) * swirl * s * 0.55;
+          var py = cy + (mx * sinR + my * cosR) * s + Math.cos(t * 5 + i) * swirl * s * 0.55;
 
           // Magnetic cursor push inside the open space hologram!
           var boost = 1;
@@ -501,9 +521,10 @@
             }
           }
 
-          var tw = (0.5 + 0.5 * Math.sin(t * 6.5 + i * 1.13)) * boost;
-          ctx.globalAlpha = Math.min(1, tw * 0.92);
-          var sz = (i % 9 === 0 ? baseStar * 1.45 : i % 3 === 0 ? baseStar * 0.95 : baseStar * 0.62);
+          var twinkle = (0.6 + 0.4 * Math.sin(t * 7.5 + i * 1.13)) * boost;
+          ctx.globalAlpha = Math.min(1, twinkle * (0.85 + 0.15 * morph));
+          // Exact 3-tier star scale (hero stars, medium stars, pinpoint micro stars)
+          var sz = (i % 7 === 0 ? 18.5 : i % 3 === 0 ? 11.8 : 7.8) * unit;
           var spr = i % 5 === 0 ? sprWhite : (i % 2 === 0 ? sprCyan : sprBlue);
           ctx.drawImage(spr, px - sz * 0.5, py - sz * 0.5, sz, sz);
         }
