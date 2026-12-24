@@ -1234,7 +1234,7 @@ button.btn--electric {
   letter-spacing: 0.03em;
 }
 
-/* Right Hero Visual Card */
+/* Right Hero Visual Card — Live Cinematic Motion Reel */
 .hero-visual {
   padding: 16px;
 }
@@ -1243,27 +1243,167 @@ button.btn--electric {
   position: relative;
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid rgba(0, 229, 255, 0.28);
+  border: 1px solid rgba(0, 229, 255, 0.34);
   background: #03060d;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), inset 0 0 32px rgba(0, 229, 255, 0.08);
 }
 
-.hero-visual__img {
+.hero-reel__stage {
+  position: relative;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hero-reel__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04) translate3d(0, 0, 0);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.hero-reel__slide.is-active {
+  opacity: 1;
+  animation: reelKenBurns 5.6s ease-out forwards;
+}
+
+.hero-reel__slide:nth-child(even).is-active {
+  animation-name: reelKenBurnsAlt;
+}
+
+.hero-visual__frame.is-paused .hero-reel__slide.is-active,
+.hero-visual__frame.is-paused .hero-reel__scan {
+  animation-play-state: paused;
+}
+
+@keyframes reelKenBurns {
+  0%   { transform: scale(1.02) translate3d(0%, 0%, 0); }
+  100% { transform: scale(1.13) translate3d(-1.5%, -1.2%, 0); }
+}
+
+@keyframes reelKenBurnsAlt {
+  0%   { transform: scale(1.12) translate3d(1.4%, -0.8%, 0); }
+  100% { transform: scale(1.02) translate3d(-0.6%, 0.6%, 0); }
+}
+
+.hero-reel__scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 229, 255, 0.08) 48%,
+    rgba(224, 247, 255, 0.20) 50%,
+    rgba(0, 229, 255, 0.04) 53%,
+    transparent 100%
+  );
+  background-size: 100% 240%;
+  animation: reelScanline 5.2s linear infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes reelScanline {
+  0%   { background-position: 0% -120%; opacity: 0.15; }
+  35%  { opacity: 0.6; }
+  100% { background-position: 0% 220%; opacity: 0.12; }
+}
+
+.hero-reel__top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 3;
+}
+
+.hero-reel__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(4, 8, 16, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--white-cyan);
+}
+
+.hero-reel__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--electric-cyan);
+  box-shadow: 0 0 10px var(--electric-cyan);
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+
+.hero-reel__btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  background: rgba(4, 8, 16, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--white-cyan);
+  font-size: 0.62rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-reel__btn:hover {
+  border-color: var(--electric-cyan);
+  background: rgba(0, 229, 255, 0.18);
+  transform: scale(1.08);
 }
 
 .hero-visual__overlay {
   position: absolute;
   inset: auto 0 0 0;
-  padding: 14px 16px;
-  background: linear-gradient(180deg, transparent 0%, rgba(4, 6, 12, 0.92) 70%);
+  padding: 28px 16px 14px;
+  background: linear-gradient(180deg, transparent 0%, rgba(4, 6, 12, 0.90) 76%);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  z-index: 2;
+}
+
+.hero-reel__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: 4;
+}
+
+.hero-reel__progress span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--electric-azure), var(--electric-cyan));
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.85);
 }
 
 .hero-visual__strip {
@@ -1285,6 +1425,31 @@ button.btn--electric {
   background: rgba(5, 11, 22, 0.85);
   border: 1px solid rgba(0, 229, 255, 0.16);
   text-align: center;
+}
+
+.mini-stat--btn {
+  width: 100%;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mini-stat--btn:hover {
+  border-color: rgba(0, 229, 255, 0.48);
+  transform: translateY(-2px);
+}
+
+.mini-stat--btn.is-active {
+  background: rgba(0, 229, 255, 0.12);
+  border-color: var(--electric-cyan);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reel__slide.is-active,
+  .hero-reel__scan {
+    animation: none;
+    transform: none;
+  }
 }
 
 .mini-stat__label {

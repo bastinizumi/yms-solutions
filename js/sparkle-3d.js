@@ -912,8 +912,8 @@
     if (hud) hud.update(activeShape);
   }
 
-  window.setSparkleShape = function (nextShape) {
-    setActiveShape(nextShape, true);
+  window.setSparkleShape = function (nextShape, userTriggered) {
+    setActiveShape(nextShape, userTriggered !== false);
   };
 
   // Gentle auto-cycle on top of hero so visitors immediately see shapes morph
