@@ -1,1128 +1,682 @@
 /* ==========================================================================
-   YMS SOLUTIONS — INTERACTIVE 3D HARDWARE SPARKLE ENGINE
-   Recognizable YMS-domain 3D point-cloud + blueprint wireframe morphing:
-   Server Rack • CCTV Camera • Network Mesh • Workstation • Shield • IP Phone • Printer
-   With live mouse parallax, 3D cursor magnetic swirl & trailing 4-point sparkles
+   YMS SOLUTIONS — ULTRA-FAST PURE SPARKLE HOLOGRAM ENGINE (60fps, Zero WebGL)
+   Matches the crisp sparkle-reel design with pre-rendered 4-point star sprites,
+   dual-pass blueprint lines, scene-specific live motion FX & mouse reactivity.
+   NO photo cards inside sparkles — smartly placed inside each page's open space!
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  var container = document.getElementById('wm-3d-backdrop');
-  var fallbackCanvas = document.getElementById('electric-particles');
-  var body = document.body;
-  var initialShape = (body && body.getAttribute('data-shape')) || 'server';
   var prefersReduced =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hasFinePointer =
     window.matchMedia && window.matchMedia('(pointer: fine)').matches;
 
+  var body = document.body;
+  var initialShape = normalizeShape((body && body.getAttribute('data-shape')) || 'server');
+
   /* ------------------------------------------------------------------------
-     Domain Shape Registry (normalized aliases supported)
+     1. Shape Registry & Alias Normalization
      ------------------------------------------------------------------------ */
   var SHAPE_META = {
     server:  { id: 'server',  label: 'Server Rack',    tag: 'INFRASTRUCTURE' },
     cctv:    { id: 'cctv',    label: 'CCTV Camera',    tag: 'SURVEILLANCE' },
     network: { id: 'network', label: 'Network Mesh',   tag: 'CONNECTIVITY' },
     laptop:  { id: 'laptop',  label: 'Workstation',    tag: 'COMPUTING' },
+    phone:   { id: 'phone',   label: 'IP Telecom',     tag: 'VOICE & PBX' },
     shield:  { id: 'shield',  label: 'Cyber Shield',   tag: 'SECURITY' },
-    phone:   { id: 'phone',   label: 'IP Telecom',     tag: 'COMMUNICATION' },
     printer: { id: 'printer', label: 'Office Printer', tag: 'PRINT & IMAGING' }
   };
 
-  var SHAPE_ORDER = ['server', 'cctv', 'network', 'laptop', 'shield', 'phone', 'printer'];
+  var SHAPE_ORDER = ['server', 'cctv', 'network', 'laptop', 'phone', 'shield', 'printer'];
 
   function normalizeShape(name) {
     var map = {
-      sphere: 'server',
-      code: 'server',
-      server: 'server',
-      cube: 'cctv',
-      camera: 'cctv',
-      cctv: 'cctv',
-      chart: 'network',
-      network: 'network',
-      laptop: 'laptop',
-      computing: 'laptop',
-      shield: 'shield',
-      security: 'shield',
-      helix: 'phone',
-      telecom: 'phone',
-      phone: 'phone',
-      printer: 'printer',
-      print: 'printer'
+      sphere: 'server', code: 'server', server: 'server',
+      cube: 'cctv', camera: 'cctv', cctv: 'cctv',
+      chart: 'network', network: 'network',
+      laptop: 'laptop', computing: 'laptop',
+      helix: 'phone', telecom: 'phone', phone: 'phone',
+      shield: 'shield', security: 'shield',
+      printer: 'printer', print: 'printer'
     };
     return map[String(name || '').toLowerCase()] || 'server';
   }
 
-  initialShape = normalizeShape(initialShape);
-
   /* ------------------------------------------------------------------------
-     Cursor Sparkle Trail Overlay (Desktop / Fine Pointer Only)
+     2. Pre-Rendered 4-Point Star Sprites (Zero per-frame gradient allocations!)
      ------------------------------------------------------------------------ */
-  function initCursorSparkleTrail() {
-    if (prefersReduced || !hasFinePointer) return;
-
-    var trailCanvas = document.createElement('canvas');
-    trailCanvas.id = 'cursor-sparkles';
-    trailCanvas.setAttribute('aria-hidden', 'true');
-    trailCanvas.style.cssText =
-      'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:950;';
-    document.body.appendChild(trailCanvas);
-
-    var ctx = trailCanvas.getContext('2d');
-    if (!ctx) return;
-
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    var w = 0;
-    var h = 0;
-    var sparks = [];
-    var lastX = -999;
-    var lastY = -999;
-    var lastSpawn = 0;
-    var palette = ['#ffffff', '#e0f7ff', '#00e5ff', '#38bdf8'];
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      trailCanvas.width = Math.floor(w * dpr);
-      trailCanvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
-    function spawn(x, y, count, boost) {
-      for (var i = 0; i < count; i++) {
-        if (sparks.length > 90) sparks.shift();
-        var angle = Math.random() * Math.PI * 2;
-        var speed = (0.25 + Math.random() * 1.15) * (boost || 1);
-        sparks.push({
-          x: x + (Math.random() - 0.5) * 8,
-          y: y + (Math.random() - 0.5) * 8,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.35,
-          size: 2.2 + Math.random() * 4.4,
-          life: 1,
-          decay: 0.022 + Math.random() * 0.022,
-          rot: Math.random() * Math.PI * 0.5,
-          vrot: (Math.random() - 0.5) * 0.08,
-          color: palette[Math.floor(Math.random() * palette.length)]
-        });
-      }
-    }
-
-    window.addEventListener(
-      'pointermove',
-      function (e) {
-        if (e.pointerType !== 'mouse') return;
-        var dx = e.clientX - lastX;
-        var dy = e.clientY - lastY;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        var now = performance.now();
-        if (dist > 10 && now - lastSpawn > 24) {
-          spawn(e.clientX, e.clientY, dist > 40 ? 2 : 1, Math.min(dist / 35, 1.8));
-          lastX = e.clientX;
-          lastY = e.clientY;
-          lastSpawn = now;
-        }
-      },
-      { passive: true }
-    );
-
-    window.addEventListener(
-      'pointerdown',
-      function (e) {
-        if (e.pointerType !== 'mouse') return;
-        spawn(e.clientX, e.clientY, 7, 1.8);
-      },
-      { passive: true }
-    );
-
-    function drawFourPointStar(s) {
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate(s.rot);
-      ctx.globalAlpha = Math.max(0, s.life * 0.85);
-      var r = s.size * (0.65 + s.life * 0.55);
-      var inner = r * 0.18;
-
-      ctx.fillStyle = s.color;
-      ctx.shadowColor = '#00e5ff';
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.moveTo(0, -r);
-      ctx.quadraticCurveTo(inner, -inner, r, 0);
-      ctx.quadraticCurveTo(inner, inner, 0, r);
-      ctx.quadraticCurveTo(-inner, inner, -r, 0);
-      ctx.quadraticCurveTo(-inner, -inner, 0, -r);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function renderTrail() {
-      if (!document.hidden) {
-        ctx.clearRect(0, 0, w, h);
-        for (var i = sparks.length - 1; i >= 0; i--) {
-          var s = sparks[i];
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vx *= 0.96;
-          s.vy *= 0.96;
-          s.rot += s.vrot;
-          s.life -= s.decay;
-          if (s.life <= 0) {
-            sparks.splice(i, 1);
-          } else {
-            drawFourPointStar(s);
-          }
-        }
-      }
-      requestAnimationFrame(renderTrail);
-    }
-    requestAnimationFrame(renderTrail);
-  }
-
-  /* ------------------------------------------------------------------------
-     2D Canvas Fallback (if WebGL is unavailable)
-     ------------------------------------------------------------------------ */
-  function initFallback2D() {
-    if (!fallbackCanvas) return;
-    var ctx = fallbackCanvas.getContext('2d');
-    if (!ctx) return;
-
-    var w = 0;
-    var h = 0;
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    var stars = [];
-    var pool = ['#e0f7ff', '#00e5ff', '#0ea5e9', '#38bdf8'];
-    var mx = -999;
-    var my = -999;
-
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      fallbackCanvas.width = Math.floor(w * dpr);
-      fallbackCanvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-    window.addEventListener(
-      'pointermove',
-      function (e) {
-        mx = e.clientX;
-        my = e.clientY;
-      },
-      { passive: true }
-    );
-
-    var count = window.innerWidth < 768 ? 50 : 110;
-    for (var i = 0; i < count; i++) {
-      stars.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1.0 + Math.random() * 1.5,
-        vy: -0.08 - Math.random() * 0.16,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.02 + Math.random() * 0.03,
-        color: pool[i % pool.length]
-      });
-    }
-
-    function drawStar(x, y, r, color, alpha) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.translate(x, y);
-      var grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4);
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.35, color);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 2.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#e0f7ff';
-      for (var rot = 0; rot < 2; rot++) {
-        ctx.rotate(Math.PI / 2);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, r * 2.8, Math.max(0.45, r * 0.2), 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    function tick() {
-      ctx.clearRect(0, 0, w, h);
-      for (var i = 0; i < stars.length; i++) {
-        var s = stars[i];
-        var ox = 0;
-        var oy = 0;
-        if (!prefersReduced) {
-          s.y += s.vy;
-          s.phase += s.speed;
-          if (s.y < -12) {
-            s.y = h + 12;
-            s.x = Math.random() * w;
-          }
-          var dx = s.x - mx;
-          var dy = s.y - my;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 130 && dist > 1) {
-            var push = (1 - dist / 130) * 26;
-            ox = (dx / dist) * push;
-            oy = (dy / dist) * push;
-          }
-        }
-        var alpha = 0.28 + 0.56 * Math.abs(Math.sin(s.phase));
-        drawStar(s.x + ox, s.y + oy, s.r, s.color, alpha);
-      }
-      if (!prefersReduced && !document.hidden) {
-        requestAnimationFrame(tick);
-      }
-    }
-    tick();
-  }
-
-  /* ------------------------------------------------------------------------
-     Floating Shape Morph Indicator HUD (clickable, sleek & subtle)
-     ------------------------------------------------------------------------ */
-  function createShapeHUD(onSelect) {
-    var hud = document.createElement('div');
-    hud.className = 'sparkle-hud';
-    hud.setAttribute('aria-label', '3D background hologram shape selector');
-
-    var metaHtml = SHAPE_META[initialShape] || SHAPE_META.server;
-    hud.innerHTML =
-      '<div class="sparkle-hud__header">' +
-      '  <span class="sparkle-hud__dot" aria-hidden="true"></span>' +
-      '  <span class="sparkle-hud__tag" id="sparkle-hud-tag">' + metaHtml.tag + '</span>' +
-      '  <strong class="sparkle-hud__label" id="sparkle-hud-label">' + metaHtml.label + '</strong>' +
-      '</div>' +
-      '<div class="sparkle-hud__dots" role="group" aria-label="Switch hologram shape">' +
-      SHAPE_ORDER.map(function (id) {
-        return (
-          '<button type="button" class="sparkle-hud__btn' +
-          (id === initialShape ? ' is-active' : '') +
-          '" data-hud-shape="' + id + '" title="' + SHAPE_META[id].label + '" aria-label="Show ' + SHAPE_META[id].label + ' hologram"></button>'
-        );
-      }).join('') +
-      '</div>';
-
-    document.body.appendChild(hud);
-
-    var tagEl = hud.querySelector('#sparkle-hud-tag');
-    var labelEl = hud.querySelector('#sparkle-hud-label');
-    var btns = Array.prototype.slice.call(hud.querySelectorAll('[data-hud-shape]'));
-
-    btns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var shape = btn.getAttribute('data-hud-shape');
-        if (onSelect) onSelect(shape, true);
-      });
-    });
-
-    return {
-      update: function (shapeId) {
-        var info = SHAPE_META[shapeId] || SHAPE_META.server;
-        if (tagEl) tagEl.textContent = info.tag;
-        if (labelEl) labelEl.textContent = info.label;
-        btns.forEach(function (btn) {
-          btn.classList.toggle('is-active', btn.getAttribute('data-hud-shape') === info.id);
-        });
-      }
-    };
-  }
-
-  /* ------------------------------------------------------------------------
-     Three.js WebGL Recognizable Blueprint + Sparkle Engine
-     ------------------------------------------------------------------------ */
-  var THREE = window.THREE;
-  if (!container || typeof THREE === 'undefined') {
-    initFallback2D();
-    initCursorSparkleTrail();
-    return;
-  }
-
-  var renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas: container.tagName === 'CANVAS' ? container : undefined,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance'
-    });
-  } catch (e) {
-    initFallback2D();
-    initCursorSparkleTrail();
-    return;
-  }
-
-  if (!renderer || !renderer.getContext()) {
-    initFallback2D();
-    initCursorSparkleTrail();
-    return;
-  }
-
-  if (fallbackCanvas) {
-    fallbackCanvas.style.display = 'none';
-  }
-
-  var isMobile = window.innerWidth < 768;
-  var SHAPE_COUNT = isMobile ? 1050 : 2100;
-  var DUST_COUNT = isMobile ? 180 : 380;
-  var TOTAL_COUNT = SHAPE_COUNT + DUST_COUNT;
-
-  function createSparkleTexture() {
+  function makeStarSprite(core, glow) {
     var c = document.createElement('canvas');
-    c.width = 128;
-    c.height = 128;
-    var ctx = c.getContext('2d');
-    var center = 64;
+    c.width = 64;
+    c.height = 64;
+    var g = c.getContext('2d');
+    if (!g) return c;
+    var cx = 32;
+    var rg = g.createRadialGradient(cx, cx, 0, cx, cx, 28);
+    rg.addColorStop(0, core);
+    rg.addColorStop(0.22, glow);
+    rg.addColorStop(0.54, 'rgba(14, 165, 233, 0.14)');
+    rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 64, 64);
 
-    // Crisp pinpoint core with soft cyan halo
-    var grad = ctx.createRadialGradient(center, center, 0, center, center, 44);
-    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    grad.addColorStop(0.14, 'rgba(224, 247, 255, 0.96)');
-    grad.addColorStop(0.32, 'rgba(0, 229, 255, 0.45)');
-    grad.addColorStop(0.62, 'rgba(14, 165, 233, 0.08)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 128, 128);
-
-    // Sharp needle 4-point star flare
-    ctx.save();
-    ctx.translate(center, center);
-    for (var r = 0; r < 2; r++) {
-      ctx.rotate(Math.PI / 2);
-      var rayGrad = ctx.createLinearGradient(-56, 0, 56, 0);
-      rayGrad.addColorStop(0, 'rgba(0, 229, 255, 0)');
-      rayGrad.addColorStop(0.38, 'rgba(224, 247, 255, 0.88)');
-      rayGrad.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
-      rayGrad.addColorStop(0.62, 'rgba(224, 247, 255, 0.88)');
-      rayGrad.addColorStop(1, 'rgba(0, 229, 255, 0)');
-      ctx.fillStyle = rayGrad;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 56, 3.0, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    var tex = new THREE.CanvasTexture(c);
-    tex.needsUpdate = true;
-    return tex;
+    g.fillStyle = core;
+    g.beginPath();
+    g.moveTo(cx, 3);
+    g.quadraticCurveTo(cx + 3.2, cx - 3.2, 61, cx);
+    g.quadraticCurveTo(cx + 3.2, cx + 3.2, cx, 61);
+    g.quadraticCurveTo(cx - 3.2, cx + 3.2, 3, cx);
+    g.quadraticCurveTo(cx - 3.2, cx - 3.2, cx, 3);
+    g.closePath();
+    g.fill();
+    return c;
   }
+
+  var sprWhite = makeStarSprite('#ffffff', 'rgba(195, 248, 255, 0.95)');
+  var sprCyan  = makeStarSprite('#eefbff', 'rgba(0, 229, 255, 0.9)');
+  var sprBlue  = makeStarSprite('#dff4ff', 'rgba(56, 189, 248, 0.85)');
 
   /* ------------------------------------------------------------------------
-     Deterministic Geometric Segment & Arc Builder (Shared by Particles + Lines)
+     3. Normalized Blueprint Shape Geometry (Shared Across Every Slot)
      ------------------------------------------------------------------------ */
-  function createBlueprintBuilder() {
-    var segments = []; // each: [x1, y1, z1, x2, y2, z2, weight]
-    var accents = [];  // extra standalone bright points [x, y, z]
-
-    function line(x1, y1, z1, x2, y2, z2, w) {
-      var len = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1) + (z2 - z1) * (z2 - z1));
-      if (len < 0.001) return;
-      segments.push([x1, y1, z1, x2, y2, z2, len * (w || 1)]);
+  function buildBlueprint(name) {
+    var segs = [];
+    function L(x1, y1, x2, y2) { segs.push([x1, y1, x2, y2]); }
+    function R(cx, cy, w, h) {
+      var hw = w * 0.5, hh = h * 0.5;
+      L(cx - hw, cy - hh, cx + hw, cy - hh);
+      L(cx + hw, cy - hh, cx + hw, cy + hh);
+      L(cx + hw, cy + hh, cx - hw, cy + hh);
+      L(cx - hw, cy + hh, cx - hw, cy - hh);
     }
-
-    function rect(cx, cy, cz, w, h, weight) {
-      var hw = w * 0.5;
-      var hh = h * 0.5;
-      line(cx - hw, cy - hh, cz, cx + hw, cy - hh, cz, weight);
-      line(cx + hw, cy - hh, cz, cx + hw, cy + hh, cz, weight);
-      line(cx + hw, cy + hh, cz, cx - hw, cy + hh, cz, weight);
-      line(cx - hw, cy + hh, cz, cx - hw, cy - hh, cz, weight);
-    }
-
-    function box(cx, cy, cz, w, h, d, weight) {
-      var hw = w * 0.5;
-      var hh = h * 0.5;
-      var hd = d * 0.5;
-      var wt = weight || 1;
-      // front & back
-      rect(cx, cy, cz + hd, w, h, wt);
-      rect(cx, cy, cz - hd, w, h, wt);
-      // pillars
-      line(cx - hw, cy - hh, cz - hd, cx - hw, cy - hh, cz + hd, wt);
-      line(cx + hw, cy - hh, cz - hd, cx + hw, cy - hh, cz + hd, wt);
-      line(cx + hw, cy + hh, cz - hd, cx + hw, cy + hh, cz + hd, wt);
-      line(cx - hw, cy + hh, cz - hd, cx - hw, cy + hh, cz + hd, wt);
-    }
-
-    function circle(cx, cy, cz, r, segs, plane, startA, endA, weight) {
-      var a0 = startA !== undefined ? startA : 0;
-      var a1 = endA !== undefined ? endA : Math.PI * 2;
-      var steps = segs || 28;
-      var px, py, pz;
-      for (var i = 0; i <= steps; i++) {
-        var a = a0 + (a1 - a0) * (i / steps);
-        var u = Math.cos(a) * r;
-        var v = Math.sin(a) * r;
-        var x = cx, y = cy, z = cz;
-        if (plane === 'yz') { y += u; z += v; }
-        else if (plane === 'xz') { x += u; z += v; }
-        else { x += u; y += v; }
-        if (i > 0) line(px, py, pz, x, y, z, weight || 1);
-        px = x; py = y; pz = z;
+    function A(cx, cy, r, a0, a1, n) {
+      for (var i = 0; i < n; i++) {
+        var t0 = a0 + (a1 - a0) * (i / n);
+        var t1 = a0 + (a1 - a0) * ((i + 1) / n);
+        L(cx + Math.cos(t0) * r, cy + Math.sin(t0) * r, cx + Math.cos(t1) * r, cy + Math.sin(t1) * r);
       }
     }
 
-    function dot(x, y, z) {
-      accents.push([x, y, z]);
-    }
-
-    function sample(totalCount, dustOffsets) {
-      var pos = new Float32Array((totalCount + dustOffsets.length / 3) * 3);
-      var totalW = 0;
-      for (var s = 0; s < segments.length; s++) totalW += segments[s][6];
-      if (totalW <= 0) totalW = 1;
-
-      var lineCount = Math.max(100, Math.floor(totalCount * 0.9));
-      var written = 0;
-
-      // Distribute points along segments proportionally to length & weight
-      for (var i = 0; i < segments.length && written < lineCount; i++) {
-        var seg = segments[i];
-        var segPts = i === segments.length - 1
-          ? (lineCount - written)
-          : Math.max(2, Math.round((seg[6] / totalW) * lineCount));
-        if (written + segPts > lineCount) segPts = lineCount - written;
-
-        for (var p = 0; p < segPts; p++) {
-          var t = segPts > 1 ? p / (segPts - 1) : 0.5;
-          // tiny deterministic jitter for organic starlight shimmer without losing crisp edges
-          var jx = (Math.sin(written * 12.9898) * 43758.5453 % 1) * 0.028;
-          var jy = (Math.sin(written * 78.233) * 19341.123 % 1) * 0.028;
-          var jz = (Math.sin(written * 39.425) * 28473.456 % 1) * 0.028;
-          var idx = written * 3;
-          pos[idx]     = seg[0] + (seg[3] - seg[0]) * t + jx;
-          pos[idx + 1] = seg[1] + (seg[4] - seg[1]) * t + jy;
-          pos[idx + 2] = seg[2] + (seg[5] - seg[2]) * t + jz;
-          written++;
+    if (name === 'server') {
+      R(0, 0, 0.94, 1.50);
+      R(0, 0, 0.82, 1.36);
+      for (var u = 0; u < 6; u++) {
+        var uy = -0.54 + u * 0.216;
+        R(0, uy, 0.72, 0.155);
+        L(-0.14, uy - 0.075, -0.14, uy + 0.075);
+        L(0.16, uy - 0.075, 0.16, uy + 0.075);
+      }
+      L(-0.44, -0.75, -0.34, -0.86);
+      L(0.44, -0.75, 0.34, -0.86);
+    } else if (name === 'cctv') {
+      R(-0.14, -0.08, 0.92, 0.44);
+      L(-0.64, -0.35, 0.48, -0.35);
+      L(0.48, -0.35, 0.38, -0.16);
+      A(0.35, -0.08, 0.21, 0, Math.PI * 2, 22);
+      A(0.35, -0.08, 0.12, 0, Math.PI * 2, 16);
+      A(0.35, -0.08, 0.045, 0, Math.PI * 2, 10);
+      L(-0.24, 0.14, -0.46, 0.56);
+      L(-0.12, 0.14, -0.34, 0.56);
+      R(-0.62, 0.52, 0.10, 0.54);
+      L(-0.34, 0.56, -0.57, 0.56);
+    } else if (name === 'network') {
+      R(0, 0.24, 1.32, 0.26);
+      for (var p = 0; p < 8; p++) R(-0.50 + p * 0.143, 0.24, 0.09, 0.10);
+      A(0, 0.04, 0.30, -Math.PI * 0.80, -Math.PI * 0.20, 14);
+      A(0, 0.04, 0.54, -Math.PI * 0.82, -Math.PI * 0.18, 18);
+      A(0, 0.04, 0.78, -Math.PI * 0.84, -Math.PI * 0.16, 22);
+      var nodes = [[-0.80, -0.44], [0.80, -0.44], [0, -0.80], [-0.58, 0.70], [0.58, 0.70]];
+      nodes.forEach(function (n) {
+        A(n[0], n[1], 0.085, 0, Math.PI * 2, 12);
+        L(n[0], n[1], 0, 0.11);
+      });
+    } else if (name === 'laptop') {
+      R(0, -0.22, 1.18, 0.70);
+      R(0, -0.22, 1.06, 0.58);
+      L(-0.59, 0.13, -0.80, 0.54);
+      L(0.59, 0.13, 0.80, 0.54);
+      L(-0.80, 0.54, 0.80, 0.54);
+      L(-0.80, 0.60, 0.80, 0.60);
+      L(-0.54, 0.27, 0.54, 0.27);
+      L(-0.62, 0.39, 0.62, 0.39);
+    } else if (name === 'phone') {
+      R(0.14, 0.06, 0.94, 0.96);
+      R(0.14, -0.20, 0.66, 0.26);
+      for (var rr = 0; rr < 3; rr++) {
+        for (var cc = 0; cc < 3; cc++) {
+          R(-0.08 + cc * 0.22, 0.14 + rr * 0.14, 0.13, 0.08);
         }
       }
-
-      // Fill remaining points with bright accents (LEDs, lens dots, nodes)
-      while (written < totalCount) {
-        var idx2 = written * 3;
-        if (accents.length > 0) {
-          var a = accents[written % accents.length];
-          var angle = written * 2.399;
-          var rad = (written % 5) * 0.008;
-          pos[idx2]     = a[0] + Math.cos(angle) * rad;
-          pos[idx2 + 1] = a[1] + Math.sin(angle) * rad;
-          pos[idx2 + 2] = a[2];
-        } else {
-          var fb = segments[written % segments.length];
-          pos[idx2]     = (fb[0] + fb[3]) * 0.5;
-          pos[idx2 + 1] = (fb[1] + fb[4]) * 0.5;
-          pos[idx2 + 2] = (fb[2] + fb[5]) * 0.5;
-        }
-        written++;
+      R(-0.48, 0.04, 0.24, 1.06);
+      R(-0.48, -0.36, 0.30, 0.22);
+      R(-0.48, 0.44, 0.30, 0.22);
+    } else if (name === 'printer') {
+      R(0, 0.04, 1.24, 0.56);
+      R(0, -0.29, 1.12, 0.16);
+      L(-0.38, -0.37, -0.44, -0.78);
+      L(0.38, -0.37, 0.44, -0.78);
+      L(-0.44, -0.78, 0.44, -0.78);
+      R(0.34, -0.06, 0.32, 0.15);
+      L(-0.38, 0.18, -0.46, 0.66);
+      L(0.38, 0.18, 0.46, 0.66);
+      L(-0.46, 0.66, 0.46, 0.66);
+      L(-0.38, 0.18, 0.38, 0.18);
+    } else {
+      // Cyber Shield
+      var sp = [[0,-0.82],[0.68,-0.52],[0.62,0.08],[0.34,0.52],[0,0.82],[-0.34,0.52],[-0.62,0.08],[-0.68,-0.52]];
+      for (var si = 0; si < sp.length; si++) {
+        var p1 = sp[si], p2 = sp[(si + 1) % sp.length];
+        L(p1[0], p1[1], p2[0], p2[1]);
+        L(p1[0] * 0.78, p1[1] * 0.78, p2[0] * 0.78, p2[1] * 0.78);
       }
-
-      // Append floating starlight dust
-      var dustLen = dustOffsets.length;
-      for (var d = 0; d < dustLen; d++) {
-        pos[totalCount * 3 + d] = dustOffsets[d];
-      }
-
-      // Also return flat vertex array for Three.js LineSegments wireframe blueprint
-      var lineVerts = new Float32Array(segments.length * 6);
-      for (var l = 0; l < segments.length; l++) {
-        var sg = segments[l];
-        var li = l * 6;
-        lineVerts[li]     = sg[0];
-        lineVerts[li + 1] = sg[1];
-        lineVerts[li + 2] = sg[2];
-        lineVerts[li + 3] = sg[3];
-        lineVerts[li + 4] = sg[4];
-        lineVerts[li + 5] = sg[5];
-      }
-
-      return { positions: pos, lineVerts: lineVerts };
+      L(-0.26, 0.02, -0.05, 0.24);
+      L(-0.05, 0.24, 0.32, -0.22);
     }
-
-    return { line: line, rect: rect, box: box, circle: circle, dot: dot, sample: sample };
+    return segs;
   }
 
-  /* ------------------------------------------------------------------------
-     Build All 7 Recognizable YMS Hardware Blueprint Shapes
-     ------------------------------------------------------------------------ */
-  function buildShape(type) {
-    var b = createBlueprintBuilder();
-
-    if (type === 'server') {
-      // Tall 42U Enterprise Server Rack Cabinet
-      b.box(0, 0, 0, 1.56, 2.75, 1.05, 1.5);
-      // Outer recessed bezel frame on front
-      b.rect(0, 0, 0.55, 1.38, 2.55, 1.4);
-      // 7 horizontal rack-mount blade chassis units
-      for (var u = 0; u < 7; u++) {
-        var uy = -1.04 + u * 0.345;
-        b.rect(0, uy, 0.55, 1.28, 0.25, 1.2);
-        // 3 drive bays inside each blade
-        b.line(-0.22, uy - 0.11, 0.55, -0.22, uy + 0.11, 0.55, 0.6);
-        b.line(0.18, uy - 0.11, 0.55, 0.18, uy + 0.11, 0.55, 0.6);
-        // Front status LED clusters
-        b.dot(-0.55, uy, 0.56);
-        b.dot(-0.46, uy, 0.56);
-        b.dot(0.50, uy, 0.56);
-        // Back horizontal divider hint
-        b.line(-0.76, uy, -0.52, 0.76, uy, -0.52, 0.35);
+  var SPARK_COUNT = 210;
+  var SHAPES = {};
+  SHAPE_ORDER.forEach(function (key) {
+    var segs = buildBlueprint(key);
+    var total = 0;
+    var lens = segs.map(function (s) {
+      var d = Math.hypot(s[2] - s[0], s[3] - s[1]);
+      total += d;
+      return d;
+    });
+    if (total <= 0) total = 1;
+    var pts = [];
+    for (var i = 0; i < SPARK_COUNT; i++) {
+      var target = (i / SPARK_COUNT) * total;
+      var acc = 0;
+      var si = 0;
+      while (si < segs.length - 1 && acc + lens[si] < target) {
+        acc += lens[si];
+        si++;
       }
-      // Side rack rail accents
-      b.line(-0.78, -0.9, 0.18, -0.78, 0.9, 0.18, 0.55);
-      b.line(0.78, -0.9, 0.18, 0.78, 0.9, 0.18, 0.55);
-      // Feet / caster base
-      b.box(-0.62, -1.43, 0, 0.16, 0.1, 0.92, 0.7);
-      b.box(0.62, -1.43, 0, 0.16, 0.1, 0.92, 0.7);
-      // Subtle top cooling vent fan circle
-      b.circle(0, 1.375, 0, 0.36, 20, 'xz', 0, Math.PI * 2, 0.85);
+      var f = lens[si] > 0 ? Math.max(0, Math.min(1, (target - acc) / lens[si])) : 0.5;
+      var sg = segs[si];
+      pts.push([sg[0] + (sg[2] - sg[0]) * f, sg[1] + (sg[3] - sg[1]) * f]);
     }
-
-    else if (type === 'cctv') {
-      // Unmistakable Bullet CCTV Security Camera (angled profile + glowing lens!)
-      // Main camera barrel body
-      b.box(-0.18, 0.25, 0, 1.48, 0.72, 0.72, 1.5);
-      // Sun-shield visor hood extending past lens
-      b.line(-0.92, 0.66, 0.39, 0.76, 0.66, 0.39, 1.6);
-      b.line(-0.92, 0.66, -0.39, 0.76, 0.66, -0.39, 1.6);
-      b.line(0.76, 0.66, -0.39, 0.76, 0.66, 0.39, 1.6);
-      b.line(0.76, 0.66, 0.39, 0.64, 0.42, 0.39, 1.0);
-      b.line(0.76, 0.66, -0.39, 0.64, 0.42, -0.39, 1.0);
-
-      // Front circular glass lens rings (yz plane facing right +X)
-      b.circle(0.58, 0.25, 0, 0.33, 30, 'yz', 0, Math.PI * 2, 2.0);
-      b.circle(0.62, 0.25, 0, 0.22, 24, 'yz', 0, Math.PI * 2, 1.8);
-      b.circle(0.64, 0.25, 0, 0.10, 18, 'yz', 0, Math.PI * 2, 1.6);
-      // Rear body circular cap outline
-      b.circle(-0.92, 0.25, 0, 0.33, 24, 'yz', 0, Math.PI * 2, 1.1);
-
-      // IR night-vision LED ring dots around lens
-      for (var ir = 0; ir < 8; ir++) {
-        var ira = (ir / 8) * Math.PI * 2;
-        b.dot(0.61, 0.25 + Math.cos(ira) * 0.275, Math.sin(ira) * 0.275);
-      }
-      b.dot(0.66, 0.25, 0);
-
-      // Angled wall-mount bracket arm underneath
-      b.line(-0.35, -0.11, 0, -0.68, -0.82, 0, 1.5);
-      b.line(-0.22, -0.11, 0, -0.55, -0.82, 0, 1.2);
-      // Swivel collar joint
-      b.circle(-0.28, -0.14, 0, 0.12, 16, 'xy', 0, Math.PI * 2, 1.0);
-      // Wall mounting plate (left-bottom)
-      b.box(-0.98, -0.78, 0, 0.12, 0.88, 0.72, 1.5);
-      b.line(-0.55, -0.82, 0, -0.92, -0.82, 0, 1.4);
-      b.line(-0.55, -0.82, 0.14, -0.92, -0.68, 0.14, 0.8);
-      b.line(-0.55, -0.82, -0.14, -0.92, -0.68, -0.14, 0.8);
-
-      // Subtle holographic surveillance FOV cone rays extending forward
-      b.line(0.64, 0.25, 0, 1.72, 0.88, 0.56, 0.65);
-      b.line(0.64, 0.25, 0, 1.72, 0.88, -0.56, 0.65);
-      b.line(0.64, 0.25, 0, 1.72, -0.44, 0.56, 0.65);
-      b.line(0.64, 0.25, 0, 1.72, -0.44, -0.56, 0.65);
-      b.rect(1.72, 0.22, 0, 0.0, 1.32, 0.45);
-      b.line(1.72, 0.88, -0.56, 1.72, 0.88, 0.56, 0.55);
-      b.line(1.72, 0.88, 0.56, 1.72, -0.44, 0.56, 0.55);
-      b.line(1.72, -0.44, 0.56, 1.72, -0.44, -0.56, 0.55);
-      b.line(1.72, -0.44, -0.56, 1.72, 0.88, -0.56, 0.55);
-    }
-
-    else if (type === 'network') {
-      // Enterprise Rack Switch + Radiating Wi-Fi Signal Arcs + Connected Mesh Nodes
-      b.box(0, -0.42, 0, 2.35, 0.42, 0.92, 1.5);
-      // Ethernet port row on front
-      for (var ep = 0; ep < 10; ep++) {
-        var ex = -0.92 + ep * 0.205;
-        b.rect(ex, -0.42, 0.47, 0.13, 0.12, 0.95);
-        b.dot(ex, -0.32, 0.48);
-      }
-      // Radiating Wi-Fi signal arcs rising above switch
-      b.dot(0, 0.02, 0);
-      b.circle(0, 0.02, 0, 0.42, 22, 'xy', Math.PI * 0.22, Math.PI * 0.78, 1.7);
-      b.circle(0, 0.02, 0, 0.78, 26, 'xy', Math.PI * 0.20, Math.PI * 0.80, 1.7);
-      b.circle(0, 0.02, 0, 1.14, 30, 'xy', Math.PI * 0.18, Math.PI * 0.82, 1.6);
-
-      // Connected satellite mesh nodes (left, right, top-left, top-right, bottom)
-      var nodes = [
-        [-1.45, 0.72, 0.28],
-        [1.45, 0.72, -0.25],
-        [-1.08, -1.15, 0.2],
-        [1.08, -1.15, -0.2],
-        [0, 1.38, 0.05]
-      ];
-      for (var n = 0; n < nodes.length; n++) {
-        var nd = nodes[n];
-        b.circle(nd[0], nd[1], nd[2], 0.16, 16, 'xy', 0, Math.PI * 2, 1.3);
-        b.dot(nd[0], nd[1], nd[2]);
-        b.line(nd[0], nd[1], nd[2], 0, -0.21, 0, 0.75);
-      }
-      b.line(nodes[0][0], nodes[0][1], nodes[0][2], nodes[4][0], nodes[4][1], nodes[4][2], 0.6);
-      b.line(nodes[1][0], nodes[1][1], nodes[1][2], nodes[4][0], nodes[4][1], nodes[4][2], 0.6);
-    }
-
-    else if (type === 'laptop') {
-      // Open Enterprise Workstation Laptop (angled screen + tilted keyboard deck)
-      // Screen Lid (slightly tilted back at ~15 deg)
-      var sTopY = 1.02;
-      var sBotY = -0.34;
-      var sTopZ = -0.58;
-      var sBotZ = -0.22;
-      var w = 1.24;
-      // Outer screen chassis
-      b.line(-w, sBotY, sBotZ, w, sBotY, sBotZ, 1.8);
-      b.line(w, sBotY, sBotZ, w, sTopY, sTopZ, 1.8);
-      b.line(w, sTopY, sTopZ, -w, sTopY, sTopZ, 1.8);
-      b.line(-w, sTopY, sTopZ, -w, sBotY, sBotZ, 1.8);
-      // Inner screen bezel
-      var iw = 1.12;
-      b.line(-iw, sBotY + 0.10, sBotZ - 0.02, iw, sBotY + 0.10, sBotZ - 0.02, 1.2);
-      b.line(iw, sBotY + 0.10, sBotZ - 0.02, iw, sTopY - 0.09, sTopZ + 0.02, 1.2);
-      b.line(iw, sTopY - 0.09, sTopZ + 0.02, -iw, sTopY - 0.09, sTopZ + 0.02, 1.2);
-      b.line(-iw, sTopY - 0.09, sTopZ + 0.02, -iw, sBotY + 0.10, sBotZ - 0.02, 1.2);
-      // Glowing analytic sine wave across screen
-      var px, py, pz;
-      for (var sw = 0; sw <= 24; sw++) {
-        var frac = sw / 24;
-        var sx = -0.92 + frac * 1.84;
-        var sy = 0.34 + Math.sin(frac * Math.PI * 3) * 0.24;
-        var sz = -0.40 + (sy - 0.34) * (-0.24);
-        if (sw > 0) b.line(px, py, pz, sx, sy, sz, 1.1);
-        px = sx; py = sy; pz = sz;
-      }
-      // Keyboard deck base
-      var bFrontY = -0.68;
-      var bFrontZ = 0.96;
-      b.line(-w, sBotY, sBotZ, -w - 0.12, bFrontY, bFrontZ, 1.8);
-      b.line(w, sBotY, sBotZ, w + 0.12, bFrontY, bFrontZ, 1.8);
-      b.line(-w - 0.12, bFrontY, bFrontZ, w + 0.12, bFrontY, bFrontZ, 1.8);
-      // Thickness edge under front lip
-      b.line(-w - 0.12, bFrontY - 0.09, bFrontZ, w + 0.12, bFrontY - 0.09, bFrontZ, 1.3);
-      b.line(-w - 0.12, bFrontY, bFrontZ, -w - 0.12, bFrontY - 0.09, bFrontZ, 1.1);
-      b.line(w + 0.12, bFrontY, bFrontZ, w + 0.12, bFrontY - 0.09, bFrontZ, 1.1);
-      // Keyboard horizontal row hints
-      for (var kr = 1; kr <= 4; kr++) {
-        var kf = kr * 0.14;
-        var ky = sBotY + (bFrontY - sBotY) * kf;
-        var kz = sBotZ + (bFrontZ - sBotZ) * kf;
-        var kw = w - 0.14 + kf * 0.12;
-        b.line(-kw, ky, kz, kw, ky, kz, 0.7);
-      }
-      // Trackpad outline
-      b.line(-0.34, -0.58, 0.62, 0.34, -0.58, 0.62, 0.9);
-      b.line(0.34, -0.58, 0.62, 0.38, -0.65, 0.88, 0.9);
-      b.line(0.38, -0.65, 0.88, -0.38, -0.65, 0.88, 0.9);
-      b.line(-0.38, -0.65, 0.88, -0.34, -0.58, 0.62, 0.9);
-      b.dot(0, sTopY - 0.045, sTopZ + 0.01); // webcam dot
-    }
-
-    else if (type === 'shield') {
-      // Iconic Cybersecurity Shield with Inner Checkmark & Encryption Ring
-      var pts = [
-        [0, 1.38],
-        [1.06, 0.96],
-        [0.98, -0.02],
-        [0.58, -0.78],
-        [0, -1.36],
-        [-0.58, -0.78],
-        [-0.98, -0.02],
-        [-1.06, 0.96]
-      ];
-      for (var si = 0; si < pts.length; si++) {
-        var p1 = pts[si];
-        var p2 = pts[(si + 1) % pts.length];
-        // Front & back shield frames
-        b.line(p1[0], p1[1], 0.14, p2[0], p2[1], 0.14, 1.8);
-        b.line(p1[0], p1[1], -0.14, p2[0], p2[1], -0.14, 1.4);
-        b.line(p1[0], p1[1], 0.14, p1[0], p1[1], -0.14, 0.9);
-        // Inner bevel contour
-        b.line(p1[0] * 0.78, p1[1] * 0.78, 0.18, p2[0] * 0.78, p2[1] * 0.78, 0.18, 1.2);
-      }
-      // Bold checkmark inside center
-      b.line(-0.42, 0.02, 0.20, -0.08, -0.36, 0.20, 2.2);
-      b.line(-0.08, -0.36, 0.20, 0.50, 0.38, 0.20, 2.2);
-      // Orbiting perimeter encryption ring
-      b.circle(0, 0, 0, 1.56, 36, 'xz', 0, Math.PI * 2, 0.6);
-      b.dot(0, 1.38, 0.16);
-      b.dot(0, -1.36, 0.16);
-    }
-
-    else if (type === 'phone') {
-      // Executive IP Desk Phone + Radiating Voice Signal Arcs
-      // Angled base unit
-      b.box(0.08, -0.22, -0.08, 1.85, 1.45, 0.52, 1.45);
-      // Recessed LCD screen on upper half of base
-      b.rect(0.24, 0.18, 0.22, 1.12, 0.46, 1.6);
-      // 3x4 keypad grid dots on lower half
-      for (var row = 0; row < 4; row++) {
-        for (var col = 0; col < 3; col++) {
-          var kx = -0.14 + col * 0.34;
-          var ky = -0.28 - row * 0.17;
-          b.dot(kx, ky, 0.22);
-          b.rect(kx, ky, 0.22, 0.18, 0.10, 0.45);
-        }
-      }
-      // Vertical handset resting on left side
-      b.box(-0.72, -0.08, 0.28, 0.34, 1.65, 0.28, 1.7);
-      // Earpiece & mouthpiece caps
-      b.box(-0.72, 0.56, 0.34, 0.40, 0.34, 0.32, 1.3);
-      b.box(-0.72, -0.72, 0.34, 0.40, 0.34, 0.32, 1.3);
-      // Radiating VoIP telecom wave arcs top-right
-      b.circle(0.55, 0.65, 0.1, 0.45, 20, 'xy', 0.1, Math.PI * 0.6, 1.5);
-      b.circle(0.55, 0.65, 0.1, 0.80, 24, 'xy', 0.05, Math.PI * 0.65, 1.4);
-      b.circle(0.55, 0.65, 0.1, 1.14, 28, 'xy', 0.02, Math.PI * 0.68, 1.2);
-    }
-
-    else if (type === 'printer') {
-      // Sleek Multifunction Office Printer
-      // Main chassis box
-      b.box(0, -0.15, 0, 2.15, 0.92, 1.28, 1.55);
-      // Upper scanner lid deck
-      b.box(0, 0.44, -0.04, 2.08, 0.24, 1.22, 1.3);
-      // Rear tilted input paper tray with sheets
-      b.line(-0.62, 0.56, -0.45, -0.62, 1.28, -0.72, 1.4);
-      b.line(0.62, 0.56, -0.45, 0.62, 1.28, -0.72, 1.4);
-      b.line(-0.62, 1.28, -0.72, 0.62, 1.28, -0.72, 1.5);
-      // Front output paper slot & sheet extending outward
-      b.rect(0, -0.22, 0.65, 1.32, 0.16, 1.3);
-      b.line(-0.56, -0.25, 0.66, -0.64, -0.58, 1.22, 1.5);
-      b.line(0.56, -0.25, 0.66, 0.64, -0.58, 1.22, 1.5);
-      b.line(-0.64, -0.58, 1.22, 0.64, -0.58, 1.22, 1.6);
-      // Front touchscreen control panel
-      b.rect(0.62, 0.12, 0.66, 0.52, 0.24, 1.5);
-      b.dot(0.92, 0.12, 0.67);
-    }
-
-    return b.sample(SHAPE_COUNT, dustOffsets);
-  }
-
-  // Calm starlight dust floating across viewport
-  var dustOffsets = new Float32Array(DUST_COUNT * 3);
-  for (var d = 0; d < DUST_COUNT; d++) {
-    var dIdx = d * 3;
-    dustOffsets[dIdx]     = (Math.random() - 0.5) * 11.5;
-    dustOffsets[dIdx + 1] = (Math.random() - 0.5) * 7.2;
-    dustOffsets[dIdx + 2] = (Math.random() - 0.5) * 4.2;
-  }
-
-  var shapeCache = {};
-  SHAPE_ORDER.forEach(function (name) {
-    shapeCache[name] = buildShape(name);
+    SHAPES[key] = { segs: segs, pts: pts };
   });
 
+  function easeOutExpo(x) { return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); }
+  function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+
+  /* ------------------------------------------------------------------------
+     4. Shared Sparkle State + Active HUD Control
+     ------------------------------------------------------------------------ */
   var activeShape = initialShape;
-  var targetPositions = shapeCache[activeShape].positions;
-
-  var scene = new THREE.Scene();
-  var camera = new THREE.PerspectiveCamera(46, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 100);
-  camera.position.set(0, 0, isMobile ? 6.6 : 5.3);
-
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
-  if (container.tagName !== 'CANVAS') {
-    container.appendChild(renderer.domElement);
-  }
-
-  // Hologram Root Group (so particles + wireframe move & tilt together perfectly)
-  var holoGroup = new THREE.Group();
-  holoGroup.position.x = isMobile ? 0 : 1.72;
-  holoGroup.position.y = isMobile ? 0.25 : 0.0;
-  holoGroup.scale.setScalar(isMobile ? 0.78 : 1.0);
-  scene.add(holoGroup);
-
-  // 1) Crisp Blueprint Wireframe Overlay (gives instant silhouette recognition!)
-  var lineMat = new THREE.LineBasicMaterial({
-    color: 0x00e5ff,
-    transparent: true,
-    opacity: isMobile ? 0.14 : 0.22,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  var lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.BufferAttribute(shapeCache[activeShape].lineVerts.slice(), 3));
-  var wireLines = new THREE.LineSegments(lineGeo, lineMat);
-  holoGroup.add(wireLines);
-
-  // 2) Dense Electric 4-Point Sparkle Point Cloud
-  var currentPositions = new Float32Array(TOTAL_COUNT * 3);
-  var colors = new Float32Array(TOTAL_COUNT * 3);
-  var baseColors = new Float32Array(TOTAL_COUNT * 3);
-
-  var cWhiteCyan = new THREE.Color('#f0fbff');
-  var cElectricCyan = new THREE.Color('#00e5ff');
-  var cAzure = new THREE.Color('#0ea5e9');
-
-  for (var k = 0; k < TOTAL_COUNT; k++) {
-    var kIdx = k * 3;
-    currentPositions[kIdx]     = targetPositions[kIdx];
-    currentPositions[kIdx + 1] = targetPositions[kIdx + 1];
-    currentPositions[kIdx + 2] = targetPositions[kIdx + 2];
-
-    var mix = Math.random();
-    var col = mix > 0.68 ? cWhiteCyan : mix > 0.28 ? cElectricCyan : cAzure;
-    baseColors[kIdx]     = colors[kIdx]     = col.r;
-    baseColors[kIdx + 1] = colors[kIdx + 1] = col.g;
-    baseColors[kIdx + 2] = colors[kIdx + 2] = col.b;
-  }
-
-  var geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(currentPositions, 3));
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-  var material = new THREE.PointsMaterial({
-    size: isMobile ? 0.13 : 0.145,
-    map: createSparkleTexture(),
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.96,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
-  });
-
-  var points = new THREE.Points(geometry, material);
-  holoGroup.add(points);
-
-  /* ------------------------------------------------------------------------
-     Smooth Shape Switching API + Wireframe Crossfade
-     ------------------------------------------------------------------------ */
-  var wireFade = 1;
-  var pendingWireShape = activeShape;
+  var prevShape = initialShape;
+  var morphStart = performance.now();
   var manualLockUntil = 0;
-  var hud = createShapeHUD(function (shapeId, userTriggered) {
-    setActiveShape(shapeId, userTriggered);
-  });
+  var hudUpdate = null;
+
+  var globalMouse = { x: 0, y: 0, vx: 0, vy: 0 };
+  var trailSparks = [];
+  var lastTrailPos = { x: -999, y: -999, t: 0 };
 
   function setActiveShape(nextName, userTriggered) {
-    var normalized = normalizeShape(nextName);
-    if (!shapeCache[normalized]) return;
-    if (userTriggered) {
-      manualLockUntil = Date.now() + 14000;
-    }
-    if (normalized === activeShape) return;
-    activeShape = normalized;
-    targetPositions = shapeCache[activeShape].positions;
-    pendingWireShape = activeShape;
-    wireFade = 0;
-    if (hud) hud.update(activeShape);
+    var norm = normalizeShape(nextName);
+    if (!SHAPES[norm]) return;
+    if (userTriggered) manualLockUntil = Date.now() + 14000;
+    if (norm === activeShape) return;
+    prevShape = activeShape;
+    activeShape = norm;
+    morphStart = performance.now();
+    if (hudUpdate) hudUpdate(activeShape);
   }
 
   window.setSparkleShape = function (nextShape, userTriggered) {
     setActiveShape(nextShape, userTriggered !== false);
   };
 
-  // Gentle auto-cycle on top of hero so visitors immediately see shapes morph
-  var autoCycleIdx = SHAPE_ORDER.indexOf(initialShape);
-  if (autoCycleIdx < 0) autoCycleIdx = 0;
+  /* ------------------------------------------------------------------------
+     5. Minimal Floating Shape Selector HUD
+     ------------------------------------------------------------------------ */
+  function mountHUD() {
+    var hud = document.createElement('div');
+    hud.className = 'sparkle-hud';
+    hud.setAttribute('aria-label', 'Sparkle shape selector');
+    var info = SHAPE_META[activeShape] || SHAPE_META.server;
+    hud.innerHTML =
+      '<div class="sparkle-hud__header">' +
+      '  <span class="sparkle-hud__dot" aria-hidden="true"></span>' +
+      '  <span class="sparkle-hud__tag" id="sparkle-hud-tag">' + info.tag + '</span>' +
+      '  <strong class="sparkle-hud__label" id="sparkle-hud-label">' + info.label + '</strong>' +
+      '</div>' +
+      '<div class="sparkle-hud__dots" role="group" aria-label="Switch sparkle shape">' +
+      SHAPE_ORDER.map(function (id) {
+        return (
+          '<button type="button" class="sparkle-hud__btn' +
+          (id === activeShape ? ' is-active' : '') +
+          '" data-hud-shape="' + id + '" title="' + SHAPE_META[id].label + '" aria-label="Show ' + SHAPE_META[id].label + '"></button>'
+        );
+      }).join('') +
+      '</div>';
+    document.body.appendChild(hud);
+
+    var tagEl = hud.querySelector('#sparkle-hud-tag');
+    var labelEl = hud.querySelector('#sparkle-hud-label');
+    var btns = Array.prototype.slice.call(hud.querySelectorAll('[data-hud-shape]'));
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setActiveShape(btn.getAttribute('data-hud-shape'), true);
+      });
+    });
+    hudUpdate = function (shapeId) {
+      var m = SHAPE_META[shapeId] || SHAPE_META.server;
+      if (tagEl) tagEl.textContent = m.tag;
+      if (labelEl) labelEl.textContent = m.label;
+      btns.forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-hud-shape') === m.id);
+      });
+    };
+  }
+  mountHUD();
+
+  /* ------------------------------------------------------------------------
+     6. Dedicated Empty-Space Sparkle Hologram Renderer (Matches Sparkle Reel!)
+     ------------------------------------------------------------------------ */
+  function createHoloSlot(el) {
+    var canvas = el.querySelector('canvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.className = 'holo-slot__canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      el.appendChild(canvas);
+    }
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    var localShape = el.getAttribute('data-holo-fixed') ? normalizeShape(el.getAttribute('data-holo-fixed')) : null;
+    var followGlobal = !localShape;
+    var w = 0, h = 0, dpr = 1;
+    var pointer = { active: false, nx: 0, ny: 0, mx: -999, my: -999 };
+
+    function resize() {
+      var rect = el.getBoundingClientRect();
+      w = Math.max(120, Math.round(rect.width || 280));
+      h = Math.max(120, Math.round(rect.height || 240));
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+
+    if (hasFinePointer) {
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        pointer.active = e.pointerType === 'mouse';
+        pointer.mx = e.clientX - r.left;
+        pointer.my = e.clientY - r.top;
+        pointer.nx = ((pointer.mx / Math.max(1, r.width)) - 0.5) * 2;
+        pointer.ny = ((pointer.my / Math.max(1, r.height)) - 0.5) * 2;
+      }, { passive: true });
+      el.addEventListener('pointerleave', function () {
+        pointer.active = false;
+        pointer.nx = 0;
+        pointer.ny = 0;
+      }, { passive: true });
+    }
+
+    el.addEventListener('click', function () {
+      if (!followGlobal) return;
+      var i = (SHAPE_ORDER.indexOf(activeShape) + 1) % SHAPE_ORDER.length;
+      setActiveShape(SHAPE_ORDER[i], true);
+    });
+
+    return {
+      el: el,
+      resize: resize,
+      draw: function (nowMs) {
+        var t = nowMs * 0.001;
+        var shapeKey = followGlobal ? activeShape : localShape;
+        var prevKey = followGlobal ? prevShape : localShape;
+        var lt = followGlobal ? Math.max(0, (nowMs - morphStart) * 0.001) : 2.0;
+        var morph = easeOutExpo(Math.min(1, lt / 0.55));
+
+        ctx.clearRect(0, 0, w, h);
+
+        var cx = w * 0.5 + pointer.nx * 8;
+        var cy = h * 0.5 + pointer.ny * 6;
+        var s = Math.min(w, h) * 0.39;
+        var rot = Math.sin(t * 1.45) * 0.06 + pointer.nx * 0.16;
+        var cosR = Math.cos(rot), sinR = Math.sin(rot);
+
+        // Soft glowing core aura behind hologram
+        var aura = ctx.createRadialGradient(cx, cy, s * 0.06, cx, cy, s * 1.38);
+        aura.addColorStop(0, 'rgba(0, 229, 255, 0.22)');
+        aura.addColorStop(0.55, 'rgba(14, 165, 233, 0.08)');
+        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aura;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Morph shockwave ring
+        if (followGlobal && lt < 0.65) {
+          var rp = easeOutCubic(lt / 0.65);
+          ctx.globalAlpha = (1 - rp) * 0.72;
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 3 * (1 - rp) + 0.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, s * 0.2 + rp * s * 1.15, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Creative live FX matched to each shape (exact sparkle-reel style!)
+        if (shapeKey === 'cctv') {
+          var scanA = -0.35 + Math.sin(t * 3.1) * 0.28;
+          var bx = cx + (0.35 * cosR + 0.08 * sinR) * s;
+          var by = cy + (0.35 * sinR - 0.08 * cosR) * s;
+          var beam = ctx.createRadialGradient(bx, by, 4, bx, by, s * 1.25);
+          beam.addColorStop(0, 'rgba(0, 229, 255, 0.42)');
+          beam.addColorStop(1, 'rgba(0, 229, 255, 0)');
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.arc(bx, by, s * 1.25, scanA - 0.24, scanA + 0.24);
+          ctx.closePath();
+          ctx.fill();
+        } else if (shapeKey === 'server') {
+          ctx.globalAlpha = 0.82;
+          for (var col = -2; col <= 2; col++) {
+            var sy = ((t * 1.3 + col * 0.29) % 1) * 1.3 - 0.65;
+            var dx = cx + col * 0.16 * s;
+            var dy = cy + sy * s;
+            var ps = Math.max(12, s * 0.20);
+            ctx.drawImage(sprWhite, dx - ps * 0.5, dy - ps * 0.5, ps, ps);
+          }
+        } else if (shapeKey === 'network') {
+          var targets = [[-0.80, -0.44], [0.80, -0.44], [0, -0.80], [-0.58, 0.70], [0.58, 0.70]];
+          ctx.globalAlpha = 0.9;
+          targets.forEach(function (nd, ni) {
+            var pf = (t * 1.15 + ni * 0.21) % 1;
+            var px = cx + nd[0] * pf * s;
+            var py = cy + (0.11 + (nd[1] - 0.11) * pf) * s;
+            var ns = Math.max(10, s * 0.17);
+            ctx.drawImage(sprWhite, px - ns * 0.5, py - ns * 0.5, ns, ns);
+          });
+        } else if (shapeKey === 'laptop') {
+          ctx.globalAlpha = 0.88;
+          ctx.strokeStyle = '#e0f7ff';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (var wi = 0; wi <= 20; wi++) {
+            var wf = wi / 20;
+            var wx = cx + (-0.45 + wf * 0.90) * s;
+            var wy = cy + (-0.22 + Math.sin(wf * 13 + t * 8) * 0.12) * s;
+            if (wi === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+          }
+          ctx.stroke();
+        } else if (shapeKey === 'phone') {
+          for (var ar = 0; ar < 3; ar++) {
+            var ap = (t * 0.9 + ar * 0.33) % 1;
+            ctx.globalAlpha = (1 - ap) * 0.82;
+            ctx.strokeStyle = '#00e5ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx + 0.42 * s, cy - 0.36 * s, (0.16 + ap * 0.62) * s, -Math.PI * 0.55, 0.15);
+            ctx.stroke();
+          }
+        } else if (shapeKey === 'printer') {
+          var scanY = cy + (-0.25 + ((Math.sin(t * 2.4) + 1) * 0.5) * 0.52) * s;
+          ctx.globalAlpha = 0.72;
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx - 0.56 * s, scanY);
+          ctx.lineTo(cx + 0.56 * s, scanY);
+          ctx.stroke();
+        } else if (shapeKey === 'shield') {
+          var ringR = s * (0.98 + Math.sin(t * 2.2) * 0.05);
+          ctx.globalAlpha = 0.38;
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 8]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR, t * 0.4, t * 0.4 + Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Dual-pass glowing blueprint wireframe (ultra fast — zero shadowBlur!)
+        var curS = SHAPES[shapeKey] || SHAPES.server;
+        var prvS = SHAPES[prevKey] || SHAPES.server;
+        ctx.beginPath();
+        for (var li = 0; li < curS.segs.length; li++) {
+          var sg = curS.segs[li];
+          var x1 = cx + (sg[0] * cosR - sg[1] * sinR) * s;
+          var y1 = cy + (sg[0] * sinR + sg[1] * cosR) * s;
+          var x2 = cx + (sg[2] * cosR - sg[3] * sinR) * s;
+          var y2 = cy + (sg[2] * sinR + sg[3] * cosR) * s;
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+        }
+        ctx.globalAlpha = 0.17;
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.globalAlpha = 0.65;
+        ctx.strokeStyle = '#9beeff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Pre-rendered 4-point sparkle particle sprites morphing along silhouette
+        var swirl = Math.sin(morph * Math.PI) * 0.22;
+        var baseStar = Math.max(10, s * 0.19);
+        for (var i = 0; i < SPARK_COUNT; i++) {
+          var a = prvS.pts[i];
+          var b = curS.pts[i];
+          var mx = a[0] + (b[0] - a[0]) * morph;
+          var my = a[1] + (b[1] - a[1]) * morph;
+          var px = cx + (mx * cosR - my * sinR) * s + Math.sin(t * 5 + i) * swirl * s * 0.7;
+          var py = cy + (mx * sinR + my * cosR) * s + Math.cos(t * 4 + i) * swirl * s * 0.7;
+
+          // Magnetic cursor push inside the open space hologram!
+          var boost = 1;
+          if (pointer.active) {
+            var mdx = px - pointer.mx;
+            var mdy = py - pointer.my;
+            var mdSq = mdx * mdx + mdy * mdy;
+            if (mdSq < 3600 && mdSq > 1) {
+              var md = Math.sqrt(mdSq);
+              var push = (1 - md / 60) * 18;
+              px += (mdx / md) * push;
+              py += (mdy / md) * push;
+              boost = 1.45;
+            }
+          }
+
+          var tw = (0.5 + 0.5 * Math.sin(t * 6.5 + i * 1.13)) * boost;
+          ctx.globalAlpha = Math.min(1, tw * 0.92);
+          var sz = (i % 9 === 0 ? baseStar * 1.45 : i % 3 === 0 ? baseStar * 0.95 : baseStar * 0.62);
+          var spr = i % 5 === 0 ? sprWhite : (i % 2 === 0 ? sprCyan : sprBlue);
+          ctx.drawImage(spr, px - sz * 0.5, py - sz * 0.5, sz, sz);
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Lightweight Ambient Background Starfield + Cursor Sparkle Trail
+     ------------------------------------------------------------------------ */
+  var bgCanvas = document.getElementById('electric-particles');
+  var wmCanvas = document.getElementById('wm-3d-backdrop');
+  if (wmCanvas) wmCanvas.style.display = 'none'; // No heavy WebGL layer!
+
+  var bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+  var bw = 0, bh = 0, bdpr = 1;
+  var dust = [];
+
+  function initBg() {
+    if (!bgCanvas || !bgCtx) return;
+    bdpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    bw = window.innerWidth;
+    bh = window.innerHeight;
+    bgCanvas.width = Math.round(bw * bdpr);
+    bgCanvas.height = Math.round(bh * bdpr);
+    bgCtx.setTransform(bdpr, 0, 0, bdpr, 0, 0);
+
+    var count = bw < 768 ? 38 : 72;
+    dust = [];
+    for (var i = 0; i < count; i++) {
+      dust.push({
+        x: Math.random() * bw,
+        y: Math.random() * bh,
+        sz: bw < 768 ? (9 + (i % 3) * 4) : (11 + (i % 4) * 5),
+        vy: -0.14 - (i % 4) * 0.06,
+        ph: Math.random() * Math.PI * 2,
+        sp: 0.018 + (i % 5) * 0.008
+      });
+    }
+  }
+  initBg();
+
+  function drawBg(t) {
+    if (!bgCtx) return;
+    bgCtx.clearRect(0, 0, bw, bh);
+    bgCtx.globalCompositeOperation = 'lighter';
+
+    for (var i = 0; i < dust.length; i++) {
+      var st = dust[i];
+      if (!prefersReduced) {
+        st.y += st.vy;
+        st.ph += st.sp;
+        if (st.y < -20) {
+          st.y = bh + 20;
+          st.x = Math.random() * bw;
+        }
+      }
+      var sx = st.x + globalMouse.x * 10;
+      var sy = st.y + globalMouse.y * 8;
+      var alpha = 0.22 + 0.48 * Math.abs(Math.sin(st.ph));
+      bgCtx.globalAlpha = alpha * (bw < 768 ? 0.68 : 0.85);
+      var spr = i % 3 === 0 ? sprWhite : sprCyan;
+      bgCtx.drawImage(spr, sx - st.sz * 0.5, sy - st.sz * 0.5, st.sz, st.sz);
+    }
+
+    // Trailing 4-point cursor sparkles (desktop only)
+    for (var k = trailSparks.length - 1; k >= 0; k--) {
+      var ts = trailSparks[k];
+      ts.x += ts.vx;
+      ts.y += ts.vy;
+      ts.vx *= 0.95;
+      ts.vy *= 0.95;
+      ts.life -= ts.decay;
+      if (ts.life <= 0) {
+        trailSparks.splice(k, 1);
+      } else {
+        bgCtx.globalAlpha = ts.life * 0.88;
+        var s = ts.sz * (0.65 + ts.life * 0.45);
+        bgCtx.drawImage(ts.spr, ts.x - s * 0.5, ts.y - s * 0.5, s, s);
+      }
+    }
+
+    bgCtx.globalCompositeOperation = 'source-over';
+    bgCtx.globalAlpha = 1;
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Mount All .holo-slot Elements Across Every Page
+     ------------------------------------------------------------------------ */
+  var slotEls = Array.prototype.slice.call(document.querySelectorAll('.holo-slot'));
+  var slots = slotEls.map(createHoloSlot).filter(Boolean);
+
+  // Pointer tracking for parallax + trailing sparkles
+  if (hasFinePointer && !prefersReduced) {
+    window.addEventListener('pointermove', function (e) {
+      globalMouse.x = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      globalMouse.y = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+
+      if (e.pointerType !== 'mouse') return;
+      var dist = Math.hypot(e.clientX - lastTrailPos.x, e.clientY - lastTrailPos.y);
+      var now = performance.now();
+      if (dist > 14 && now - lastTrailPos.t > 28) {
+        if (trailSparks.length > 42) trailSparks.shift();
+        var angle = Math.random() * Math.PI * 2;
+        trailSparks.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: Math.cos(angle) * 0.7,
+          vy: Math.sin(angle) * 0.7 - 0.35,
+          sz: 14 + Math.random() * 14,
+          life: 1,
+          decay: 0.028 + Math.random() * 0.02,
+          spr: Math.random() > 0.5 ? sprWhite : sprCyan
+        });
+        lastTrailPos.x = e.clientX;
+        lastTrailPos.y = e.clientY;
+        lastTrailPos.t = now;
+      }
+    }, { passive: true });
+  }
+
+  // Smooth auto-cycle when user is not interacting (keeps pages alive!)
+  var cycleIdx = Math.max(0, SHAPE_ORDER.indexOf(activeShape));
   window.setInterval(function () {
     if (document.hidden || prefersReduced) return;
     if (Date.now() < manualLockUntil) return;
-    if (window.scrollY > 220) return; // let scroll sections control shape below hero
-    autoCycleIdx = (autoCycleIdx + 1) % SHAPE_ORDER.length;
-    setActiveShape(SHAPE_ORDER[autoCycleIdx], false);
-  }, 4800);
+    if (window.scrollY > 220) return;
+    cycleIdx = (cycleIdx + 1) % SHAPE_ORDER.length;
+    setActiveShape(SHAPE_ORDER[cycleIdx], false);
+  }, 4200);
 
-  // Scroll-Driven Morphing Across Sections with [data-service-shape]
+  // Scroll-driven shape morphing matched to page sections
   var scrollTargets = Array.prototype.slice.call(document.querySelectorAll('[data-service-shape]'));
   if (scrollTargets.length > 0) {
-    var updateScrollShape = function () {
+    window.addEventListener('scroll', function () {
       if (Date.now() < manualLockUntil) return;
       if (window.scrollY < 160) return;
-      var vh = window.innerHeight * 0.46;
-      var bestEl = null;
-      var bestDist = Infinity;
-      for (var s = 0; s < scrollTargets.length; s++) {
-        var rect = scrollTargets[s].getBoundingClientRect();
-        var center = rect.top + rect.height * 0.5;
-        var dist = Math.abs(center - vh);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestEl = scrollTargets[s];
-        }
+      var mid = window.innerHeight * 0.45;
+      var best = null, bestDist = Infinity;
+      for (var i = 0; i < scrollTargets.length; i++) {
+        var r = scrollTargets[i].getBoundingClientRect();
+        var d = Math.abs((r.top + r.height * 0.5) - mid);
+        if (d < bestDist) { bestDist = d; best = scrollTargets[i]; }
       }
-      if (bestEl) {
-        setActiveShape(bestEl.getAttribute('data-service-shape'), false);
-      }
-    };
-    window.addEventListener('scroll', updateScrollShape, { passive: true });
+      if (best) setActiveShape(best.getAttribute('data-service-shape'), false);
+    }, { passive: true });
   }
 
-  /* ------------------------------------------------------------------------
-     Mouse Tracking & 3D Magnetic Cursor Ripple Coordinates
-     ------------------------------------------------------------------------ */
-  var targetMouseX = 0;
-  var targetMouseY = 0;
-  var mouseX = 0;
-  var mouseY = 0;
-  var cursorWorld = new THREE.Vector3(999, 999, 0);
-  var pointerActive = false;
-  var raycaster = new THREE.Raycaster();
-  var pointerNDC = new THREE.Vector2(9, 9);
-  var interactionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-  var hitPoint = new THREE.Vector3();
-
-  window.addEventListener(
-    'pointermove',
-    function (e) {
-      var nx = (e.clientX / window.innerWidth) * 2 - 1;
-      var ny = -(e.clientY / window.innerHeight) * 2 + 1;
-      targetMouseX = nx * 0.65;
-      targetMouseY = ny * 0.45;
-      pointerNDC.set(nx, ny);
-      pointerActive = e.pointerType === 'mouse';
-    },
-    { passive: true }
-  );
-
-  window.addEventListener(
-    'pointerleave',
-    function () {
-      pointerActive = false;
-    },
-    { passive: true }
-  );
-
-  window.addEventListener(
-    'resize',
-    function () {
-      var mobileNow = window.innerWidth < 768;
-      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
-      camera.position.z = mobileNow ? 6.6 : 5.3;
-      camera.updateProjectionMatrix();
-      holoGroup.position.x = mobileNow ? 0 : 1.72;
-      holoGroup.position.y = mobileNow ? 0.25 : 0.0;
-      holoGroup.scale.setScalar(mobileNow ? 0.78 : 1.0);
-      material.size = mobileNow ? 0.13 : 0.145;
-      lineMat.opacity = mobileNow ? 0.14 : 0.22;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
-    },
-    { passive: true }
-  );
+  // Debounced clean resize handler
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      initBg();
+      slots.forEach(function (s) { s.resize(); });
+    }, 100);
+  }, { passive: true });
 
   /* ------------------------------------------------------------------------
-     Main Animation Loop
+     9. Single Unified 60fps rAF Loop (Pauses automatically when tab is hidden!)
      ------------------------------------------------------------------------ */
-  var clock = new THREE.Clock();
-  var invMatrix = new THREE.Matrix4();
-  var localCursor = new THREE.Vector3();
-  var currentLineTargetOpacity = isMobile ? 0.14 : 0.22;
-
-  function animate() {
-    if (document.hidden || prefersReduced) return;
-    requestAnimationFrame(animate);
-
-    var t = clock.getElapsedTime();
-
-    // Smooth mouse inertia
-    mouseX += (targetMouseX - mouseX) * 0.07;
-    mouseY += (targetMouseY - mouseY) * 0.07;
-
-    // Gentle orbital rotation + interactive mouse 3D tilt
-    var scrollFactor = window.scrollY * 0.00055;
-    holoGroup.rotation.y = Math.sin(t * 0.28) * 0.42 + mouseX * 0.82 + scrollFactor;
-    holoGroup.rotation.x = Math.sin(t * 0.21) * 0.12 - mouseY * 0.48;
-    holoGroup.position.y = (window.innerWidth < 768 ? 0.25 : 0.0) + Math.sin(t * 0.9) * 0.07;
-
-    // Compute local cursor coordinates for real-time magnetic sparkle swirl
-    if (pointerActive) {
-      raycaster.setFromCamera(pointerNDC, camera);
-      if (raycaster.ray.intersectPlane(interactionPlane, hitPoint)) {
-        cursorWorld.copy(hitPoint);
-        holoGroup.updateMatrixWorld();
-        invMatrix.copy(holoGroup.matrixWorld).invert();
-        localCursor.copy(cursorWorld).applyMatrix4(invMatrix);
+  function frame(now) {
+    if (!document.hidden) {
+      drawBg(now * 0.001);
+      for (var i = 0; i < slots.length; i++) {
+        slots[i].draw(now);
       }
-    } else {
-      localCursor.set(999, 999, 999);
     }
-
-    // Wireframe blueprint smooth swap & fade
-    if (wireFade < 1) {
-      wireFade += 0.04;
-      if (pendingWireShape && wireFade >= 0.42) {
-        var newGeo = new THREE.BufferGeometry();
-        newGeo.setAttribute('position', new THREE.BufferAttribute(shapeCache[pendingWireShape].lineVerts.slice(), 3));
-        wireLines.geometry.dispose();
-        wireLines.geometry = newGeo;
-        pendingWireShape = null;
-      }
-      var fadeWave = Math.abs(wireFade * 2 - 1);
-      lineMat.opacity = currentLineTargetOpacity * fadeWave;
-    } else {
-      lineMat.opacity = currentLineTargetOpacity * (0.85 + Math.sin(t * 2.2) * 0.15);
+    if (!prefersReduced) {
+      requestAnimationFrame(frame);
     }
-
-    var posAttr = geometry.attributes.position;
-    var colAttr = geometry.attributes.color;
-    var arr = posAttr.array;
-    var colArr = colAttr.array;
-
-    var cx = localCursor.x;
-    var cy = localCursor.y;
-    var cz = localCursor.z;
-    var repelRadiusSq = 1.05;
-
-    for (var i = 0; i < TOTAL_COUNT; i++) {
-      var idx = i * 3;
-      var isDust = i >= SHAPE_COUNT;
-
-      var tx = targetPositions[idx] + (isDust ? Math.cos(t * 0.35 + i) * 0.2 : 0);
-      var ty = targetPositions[idx + 1] + (isDust ? Math.sin(t * 0.6 + i * 0.17) * 0.18 : Math.sin(t * 1.4 + i * 0.09) * 0.012);
-      var tz = targetPositions[idx + 2];
-
-      // Spring morph toward target shape
-      arr[idx]     += (tx - arr[idx]) * 0.075;
-      arr[idx + 1] += (ty - arr[idx + 1]) * 0.075;
-      arr[idx + 2] += (tz - arr[idx + 2]) * 0.075;
-
-      // Magnetic mouse swirl & bright cyan ripple
-      var glowBoost = 1.0;
-      if (pointerActive) {
-        var dx = arr[idx] - cx;
-        var dy = arr[idx + 1] - cy;
-        var dz = (arr[idx + 2] - cz) * 0.5;
-        var dSq = dx * dx + dy * dy + dz * dz;
-        if (dSq < repelRadiusSq && dSq > 0.0004) {
-          var dist = Math.sqrt(dSq);
-          var force = (1 - dist / Math.sqrt(repelRadiusSq));
-          var invD = 1 / dist;
-          // Outward pulse + subtle vortex swirl
-          arr[idx]     += (dx * invD * 0.085 - dy * invD * 0.032) * force;
-          arr[idx + 1] += (dy * invD * 0.085 + dx * invD * 0.032) * force;
-          arr[idx + 2] += force * 0.06;
-          glowBoost = 1.0 + force * 1.45;
-        }
-      }
-
-      var twinkle = (0.76 + 0.36 * Math.sin(t * 3.1 + i * 0.73)) * glowBoost;
-      colArr[idx]     = Math.min(1, baseColors[idx] * twinkle);
-      colArr[idx + 1] = Math.min(1, baseColors[idx + 1] * twinkle);
-      colArr[idx + 2] = Math.min(1, baseColors[idx + 2] * twinkle);
-    }
-
-    posAttr.needsUpdate = true;
-    colAttr.needsUpdate = true;
-
-    renderer.render(scene, camera);
   }
-
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && !prefersReduced) {
-      clock.getDelta();
-      requestAnimationFrame(animate);
-    }
-  });
 
   if (prefersReduced) {
-    renderer.render(scene, camera);
+    frame(performance.now());
   } else {
-    initCursorSparkleTrail();
-    animate();
+    requestAnimationFrame(frame);
   }
 })();

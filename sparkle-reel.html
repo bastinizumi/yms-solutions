@@ -223,6 +223,7 @@
                 <button type="button" id="btn-play" class="btn btn--electric btn--sm btn--inline-mobile">❚❚ Pause</button>
                 <button type="button" id="btn-replay" class="btn btn--glass btn--sm btn--inline-mobile">↺ Replay</button>
                 <button type="button" id="btn-sound" class="btn btn--glass btn--sm btn--inline-mobile">🔇 Sound FX</button>
+                <button type="button" id="btn-pure" class="btn btn--glass btn--sm btn--inline-mobile chip-active">✦ Pure Sparkle</button>
                 <button type="button" id="btn-wide" class="btn btn--glass btn--sm btn--inline-mobile chip-active">16:9</button>
                 <button type="button" id="btn-tall" class="btn btn--glass btn--sm btn--inline-mobile">9:16 Reel</button>
               </div>
@@ -260,6 +261,7 @@
     var playBtn = document.getElementById('btn-play');
     var replayBtn = document.getElementById('btn-replay');
     var soundBtn = document.getElementById('btn-sound');
+    var pureBtn = document.getElementById('btn-pure');
     var wideBtn = document.getElementById('btn-wide');
     var tallBtn = document.getElementById('btn-tall');
     var exportBtn = document.getElementById('btn-export');
@@ -272,6 +274,7 @@
     var vertical = false;
     var playing = true;
     var soundOn = false;
+    var pureSparkle = true;
     var recording = false;
     var currentTime = 0;
     var lastFrame = performance.now();
@@ -553,7 +556,7 @@
       var enter = easeOutCubic(Math.min(1, lt / 0.34));
       var exit = p > 0.87 ? Math.max(0, (1 - p) / 0.13) : 1;
       var alpha = Math.min(enter, exit);
-      var isCenter = (cur.id === 'intro' || cur.id === 'finale');
+      var isCenter = pureSparkle || (cur.id === 'intro' || cur.id === 'finale');
 
       // Deep Obsidian Atmospheric Background
       var bg = ctx.createRadialGradient(W * (isCenter ? 0.5 : 0.72), H * 0.45, 20, W * 0.5, H * 0.5, W * 0.88);
@@ -785,8 +788,8 @@
         ctx.fillText(cur.sub, W * 0.5, by + (vertical ? 56 : 56));
         ctx.restore();
 
-        // Finale triple mini-showcase: Printer • Refill Kit • Antivirus
-        if (cur.id === 'finale') {
+        // Finale triple mini-showcase (only when photo mode is enabled)
+        if (cur.id === 'finale' && !pureSparkle) {
           var imgs = [cur.img, cur.img2, cur.img3];
           var mw = vertical ? 154 : 186, mh = mw * (9 / 16), gap = 14;
           var startX = (W - (mw * 3 + gap * 2)) * 0.5;
@@ -866,6 +869,12 @@
       soundBtn.textContent = soundOn ? '🔊 Sound FX On' : '🔇 Sound FX';
       soundBtn.classList.toggle('chip-active', soundOn);
       if (soundOn) playBeatChime(Math.max(0, lastBeatIdx));
+    });
+    pureBtn.addEventListener('click', function () {
+      pureSparkle = !pureSparkle;
+      pureBtn.textContent = pureSparkle ? '✦ Pure Sparkle' : '▣ With Photos';
+      pureBtn.classList.toggle('chip-active', pureSparkle);
+      render(currentTime);
     });
     wideBtn.addEventListener('click', function () { setFormat(false); });
     tallBtn.addEventListener('click', function () { setFormat(true); });
