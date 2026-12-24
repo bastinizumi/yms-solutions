@@ -224,11 +224,12 @@ ul {
 @media (max-width: 767px) {
   .sparkle-hud {
     right: 50%;
-    bottom: 14px;
+    bottom: max(12px, env(safe-area-inset-bottom));
     transform: translateX(50%);
-    padding: 7px 12px;
+    padding: 7px 13px;
     gap: 10px;
     max-width: calc(100vw - 24px);
+    white-space: nowrap;
   }
   .sparkle-hud__tag {
     display: none;
@@ -1654,17 +1655,37 @@ button.btn--electric {
 }
 
 @media (max-width: 899px) {
+  .page-hero {
+    padding: 30px 0 18px;
+  }
+  .page-hero-split {
+    justify-items: center;
+    text-align: center;
+    gap: 18px;
+  }
+  .page-hero-split .pill-list {
+    justify-content: center;
+  }
+  .page-hero-split .lead-text {
+    margin-left: auto;
+    margin-right: auto;
+  }
   .holo-slot {
-    height: 175px;
-    max-width: 240px;
+    height: 170px;
+    max-width: 230px;
   }
   .holo-strip {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 14px;
     text-align: center;
+    justify-items: center;
   }
   .holo-strip .section-header {
     margin-bottom: 0;
+  }
+  .holo-strip .eyebrow {
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 
@@ -2301,14 +2322,40 @@ button.btn--electric {
     aspect-ratio: 16 / 9;
   }
   .product-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
+    gap: 10px;
+  }
+  .product-card__foot .mono-label {
+    font-size: 0.7rem;
+  }
+  .hero-visual__strip {
+    gap: 8px;
+  }
+  .mini-stat {
+    padding: 9px 8px;
+  }
+  .mini-stat__value {
+    font-size: 0.78rem;
   }
   .filter-bar {
+    justify-content: center;
     gap: 8px;
   }
   .filter-btn {
-    padding: 8px 14px;
-    font-size: 0.81rem;
+    padding: 8px 13px;
+    font-size: 0.8rem;
+  }
+  .page-title {
+    font-size: 1.95rem;
+  }
+  .section-title {
+    font-size: 1.48rem;
+  }
+  .glass-card--interactive:hover {
+    transform: translateY(-3px);
   }
   .btn {
     width: 100%;
