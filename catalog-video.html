@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9s Sparkle Product Catalog Video | YMS Solutions</title>
+  <meta name="description" content="Watch and download the 9-second YMS Solutions electric sparkle product catalog reel featuring Server Rack, CCTV Camera, Networking, Workstations, IP Telecom, Printers & Cybersecurity.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Playfair+Display:ital,wght@1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .video-studio {
+      padding: 36px 0 64px;
+    }
+    .studio-card {
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(6, 11, 22, 0.88);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 38px rgba(0, 229, 255, 0.14);
+    }
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #03050a;
+      border: 1px solid rgba(0, 229, 255, 0.32);
+      box-shadow: inset 0 0 32px rgba(0, 229, 255, 0.08);
+      display: grid;
+      place-items: center;
+    }
+    .canvas-stage.is-vertical {
+      max-width: 420px;
+    }
+    #catalog-video-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .studio-controls {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .timeline-range {
+      flex: 1;
+      accent-color: #00e5ff;
+      cursor: pointer;
+      height: 6px;
+    }
+    .timeline-time {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--white-cyan);
+      min-width: 82px;
+      text-align: right;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .scene-chips {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+    }
+    .scene-chip {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(8, 15, 30, 0.8);
+      border: 1px solid rgba(0, 229, 255, 0.16);
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+    .scene-chip:hover {
+      border-color: rgba(0, 229, 255, 0.45);
+      transform: translateY(-2px);
+    }
+    .scene-chip.is-active {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--electric-cyan);
+      color: var(--white-cyan);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.2);
+    }
+    .scene-chip__t {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--electric-cyan);
+    }
+    .scene-chip__name {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .export-status {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--electric-cyan);
+      min-height: 20px;
+    }
+    .ratio-btn.is-active {
+      background: rgba(0, 229, 255, 0.2);
+      border-color: var(--electric-cyan);
+      color: var(--white-cyan);
+    }
+    @media (max-width: 600px) {
+      .studio-card { padding: 14px; }
+      .controls-bar { flex-direction: column; align-items: stretch; }
+      .controls-group { width: 100%; }
+      .controls-group .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-glow ambient-glow--tr"></div>
+    <div class="ambient-glow ambient-glow--bl"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a href="index.html" class="brand-link" aria-label="YMS Solutions Home">
+        <img src="assets/yms-logo.svg" alt="YMS Solutions" class="brand-logo" width="142" height="44">
+        <span class="brand-tag">
+          <span class="brand-tag__top">Your IT Partner</span>
+          <span class="brand-tag__sub">Smarter Tomorrow</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary Navigation">
+        <div class="nav-item"><a href="index.html" class="nav-link">Home</a></div>
+        <div class="nav-item"><a href="services.html" class="nav-link">Services</a></div>
+        <div class="nav-item"><a href="products.html" class="nav-link is-active">Products</a></div>
+        <div class="nav-item"><a href="customers.html" class="nav-link">Customers</a></div>
+        <div class="nav-item"><a href="contact.html" class="nav-link">Contact</a></div>
+      </nav>
+      <div class="nav-actions">
+        <a href="products.html" class="btn btn--glass btn--sm nav-cta-desktop">← Back to Catalog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <section class="video-studio">
+      <div class="container">
+        <div style="margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px;">
+          <div>
+            <span class="eyebrow">
+              <svg class="eyebrow-spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+              </svg>
+              9-SECOND SPARKLE SHOWCASE VIDEO • 1080P READY
+            </span>
+            <h1 class="page-title" style="margin-bottom: 6px;">Product Catalog <span class="editorial-accent">Sparkle Reel</span></h1>
+            <p class="lead-text" style="max-width: 720px;">Watch all YMS hardware morph in live electric 4-point sparkles with dark-studio photos — export directly as a 9-second HD video (`.webm`) for WhatsApp, Reels, or your website.</p>
+          </div>
+        </div>
+
+        <div class="studio-card">
+          <div id="canvas-stage" class="canvas-stage">
+            <canvas id="catalog-video-canvas" width="1280" height="720"></canvas>
+          </div>
+
+          <div class="studio-controls">
+            <div class="timeline-row">
+              <input id="video-scrubber" class="timeline-range" type="range" min="0" max="9" step="0.02" value="0" aria-label="Seek video timeline">
+              <span id="video-time" class="timeline-time">0.0s / 9.0s</span>
+            </div>
+
+            <div class="controls-bar">
+              <div class="controls-group">
+                <button type="button" id="btn-play" class="btn btn--electric btn--sm btn--inline-mobile">❚❚ Pause</button>
+                <button type="button" id="btn-replay" class="btn btn--glass btn--sm btn--inline-mobile">↺ Replay</button>
+                <button type="button" id="btn-ratio-169" class="btn btn--glass btn--sm btn--inline-mobile ratio-btn is-active">16:9 Wide</button>
+                <button type="button" id="btn-ratio-916" class="btn btn--glass btn--sm btn--inline-mobile ratio-btn">9:16 Reel</button>
+              </div>
+              <div class="controls-group">
+                <button type="button" id="btn-export" class="btn btn--electric btn--sm btn--inline-mobile">⬇ Download 9s Video (.webm)</button>
+              </div>
+            </div>
+
+            <div id="export-status" class="export-status" role="status" aria-live="polite"></div>
+
+            <div class="scene-chips" id="scene-chips">
+              <button type="button" class="scene-chip is-active" data-seek="0.0"><span class="scene-chip__t">0.0 – 1.2s</span><span class="scene-chip__name">✦ Intro</span></button>
+              <button type="button" class="scene-chip" data-seek="1.25"><span class="scene-chip__t">1.2 – 2.5s</span><span class="scene-chip__name">Server Rack</span></button>
+              <button type="button" class="scene-chip" data-seek="2.55"><span class="scene-chip__t">2.5 – 3.8s</span><span class="scene-chip__name">CCTV Camera</span></button>
+              <button type="button" class="scene-chip" data-seek="3.85"><span class="scene-chip__t">3.8 – 5.1s</span><span class="scene-chip__name">Network &amp; Firewall</span></button>
+              <button type="button" class="scene-chip" data-seek="5.15"><span class="scene-chip__t">5.1 – 6.3s</span><span class="scene-chip__name">Workstations</span></button>
+              <button type="button" class="scene-chip" data-seek="6.35"><span class="scene-chip__t">6.3 – 7.6s</span><span class="scene-chip__name">IP Telecom</span></button>
+              <button type="button" class="scene-chip" data-seek="7.65"><span class="scene-chip__t">7.6 – 9.0s</span><span class="scene-chip__name">Print &amp; Outro</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const canvas = document.getElementById('catalog-video-canvas');
+    const ctx = canvas.getContext('2d');
+    const stage = document.getElementById('canvas-stage');
+    const scrubber = document.getElementById('video-scrubber');
+    const timeEl = document.getElementById('video-time');
+    const playBtn = document.getElementById('btn-play');
+    const replayBtn = document.getElementById('btn-replay');
+    const exportBtn = document.getElementById('btn-export');
+    const statusEl = document.getElementById('export-status');
+    const r169Btn = document.getElementById('btn-ratio-169');
+    const r916Btn = document.getElementById('btn-ratio-916');
+    const chips = Array.from(document.querySelectorAll('[data-seek]'));
+
+    const TOTAL_DURATION = 9.0;
+    let isVertical = false;
+    let W = 1280, H = 720;
+    let playing = true;
+    let elapsed = 0;
+    let lastTs = performance.now();
+    let recording = false;
+
+    // 7 choreographed scenes spanning exactly 9.0 seconds
+    const SCENES = [
+      { id: 'intro',   start: 0.0, end: 1.2, tag: 'COMPLETE IT SOLUTIONS', title: 'YMS SOLUTIONS', sub: 'Your IT Partner for a Smarter Tomorrow', shape: 'burst',   img: 'assets/hero-hardware.jpg',    color: '#00e5ff' },
+      { id: 'server',  start: 1.2, end: 2.5, tag: '01 • INFRASTRUCTURE',   title: 'Servers & Racks', sub: 'Windows • Linux • Domain • Virtualization', shape: 'server',  img: 'assets/hw-server-rack.jpg',   color: '#00e5ff' },
+      { id: 'cctv',    start: 2.5, end: 3.8, tag: '02 • SURVEILLANCE',     title: 'CCTV & Biometrics', sub: 'IP / Analog Cameras • DVR / NVR • eSSL', shape: 'cctv',    img: 'assets/hw-cctv-pro.jpg',      color: '#38bdf8' },
+      { id: 'network', start: 3.8, end: 5.1, tag: '03 • CONNECTIVITY',     title: 'Networking & Firewall', sub: 'Fortinet • Cisco • Switches • Wi-Fi', shape: 'network', img: 'assets/hw-networking-pro.jpg',color: '#00e5ff' },
+      { id: 'laptop',  start: 5.1, end: 6.3, tag: '04 • COMPUTING',        title: 'Laptops & Desktops', sub: 'Dell • HP • Lenovo • Custom Builds', shape: 'laptop',  img: 'assets/hw-computing-pro.jpg', color: '#22d3ee' },
+      { id: 'phone',   start: 6.3, end: 7.6, tag: '05 • TELECOM & VOICE',  title: 'IP-PBX • UCM • EPABX', sub: 'SIP Trunks • Gateways • Office Intercom', shape: 'phone',   img: 'assets/hw-ippbx-pro.jpg',     color: '#38bdf8' },
+      { id: 'outro',   start: 7.6, end: 9.0, tag: 'PRINT • SECURITY • AMC',title: 'YMS SOLUTIONS', sub: '+91 96299 39968  •  www.ymssolutions.in', shape: 'shield',  img: 'assets/hw-printer-pro.jpg',   img2: 'assets/hw-refill-pro.jpg', color: '#00e5ff' }
+    ];
+
+    // Preload product catalog photos
+    const imgCache = {};
+    SCENES.forEach(sc => {
+      [sc.img, sc.img2].filter(Boolean).forEach(src => {
+        if (!imgCache[src]) {
+          const im = new Image();
+          im.src = src;
+          imgCache[src] = im;
+        }
+      });
+    });
+
+    // Deterministic blueprint shape generator in normalized coords [-1, 1]
+    function buildLines(type) {
+      const segs = [];
+      const line = (x1, y1, x2, y2) => segs.push([x1, y1, x2, y2]);
+      const rect = (cx, cy, w, h) => {
+        line(cx - w/2, cy - h/2, cx + w/2, cy - h/2);
+        line(cx + w/2, cy - h/2, cx + w/2, cy + h/2);
+        line(cx + w/2, cy + h/2, cx - w/2, cy + h/2);
+        line(cx - w/2, cy + h/2, cx - w/2, cy - h/2);
+      };
+      const arc = (cx, cy, r, a0, a1, n) => {
+        for (let i = 0; i < n; i++) {
+          const t0 = a0 + (a1 - a0) * (i / n);
+          const t1 = a0 + (a1 - a0) * ((i + 1) / n);
+          line(cx + Math.cos(t0)*r, cy + Math.sin(t0)*r, cx + Math.cos(t1)*r, cy + Math.sin(t1)*r);
+        }
+      };
+
+      if (type === 'server') {
+        rect(0, 0, 0.96, 1.56);
+        rect(0, 0, 0.84, 1.44);
+        for (let u = 0; u < 6; u++) {
+          const y = -0.58 + u * 0.232;
+          rect(0, y, 0.76, 0.17);
+          line(-0.18, y - 0.08, -0.18, y + 0.08);
+          line(0.18, y - 0.08, 0.18, y + 0.08);
+        }
+        line(-0.48, -0.78, -0.38, -0.90); line(0.48, -0.78, 0.38, -0.90);
+      } else if (type === 'cctv') {
+        // Bullet camera body + visor + concentric lens + mount + FOV
+        rect(-0.12, -0.10, 0.92, 0.44);
+        line(-0.62, -0.36, 0.48, -0.36);
+        line(0.48, -0.36, 0.38, -0.18);
+        arc(0.36, -0.10, 0.21, 0, Math.PI * 2, 22);
+        arc(0.36, -0.10, 0.12, 0, Math.PI * 2, 16);
+        arc(0.36, -0.10, 0.05, 0, Math.PI * 2, 10);
+        // bracket & plate
+        line(-0.24, 0.12, -0.44, 0.56);
+        line(-0.12, 0.12, -0.32, 0.56);
+        rect(-0.62, 0.52, 0.10, 0.52);
+        line(-0.32, 0.56, -0.57, 0.56);
+        // FOV cone
+        line(0.50, -0.10, 1.02, -0.48);
+        line(0.50, -0.10, 1.02, 0.28);
+        line(1.02, -0.48, 1.02, 0.28);
+      } else if (type === 'network') {
+        rect(0, 0.28, 1.28, 0.28);
+        for (let i = 0; i < 8; i++) rect(-0.49 + i*0.14, 0.28, 0.09, 0.10);
+        arc(0, 0.08, 0.28, -Math.PI*0.8, -Math.PI*0.2, 16);
+        arc(0, 0.08, 0.50, -Math.PI*0.82, -Math.PI*0.18, 20);
+        arc(0, 0.08, 0.72, -Math.PI*0.84, -Math.PI*0.16, 24);
+        const nds = [[-0.78,-0.46],[0.78,-0.46],[0,-0.80],[-0.62,0.72],[0.62,0.72]];
+        nds.forEach(([x,y]) => { arc(x, y, 0.09, 0, Math.PI*2, 12); line(x, y, 0, 0.14); });
+      } else if (type === 'laptop') {
+        rect(0, -0.22, 1.18, 0.72);
+        rect(0, -0.22, 1.06, 0.60);
+        for (let i = 0; i < 20; i++) {
+          const x1 = -0.46 + (i/20)*0.92, x2 = -0.46 + ((i+1)/20)*0.92;
+          line(x1, -0.22 + Math.sin(i*0.65)*0.15, x2, -0.22 + Math.sin((i+1)*0.65)*0.15);
+        }
+        line(-0.59, 0.14, -0.78, 0.52);
+        line(0.59, 0.14, 0.78, 0.52);
+        line(-0.78, 0.52, 0.78, 0.52);
+        line(-0.78, 0.58, 0.78, 0.58);
+        line(-0.50, 0.28, 0.50, 0.28);
+        line(-0.56, 0.38, 0.56, 0.38);
+      } else if (type === 'phone') {
+        rect(0.14, 0.08, 0.94, 0.96);
+        rect(0.14, -0.18, 0.68, 0.28);
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+          rect(-0.08 + c*0.22, 0.14 + r*0.14, 0.13, 0.08);
+        }
+        rect(-0.48, 0.04, 0.24, 1.06);
+        rect(-0.48, -0.34, 0.30, 0.24);
+        rect(-0.48, 0.42, 0.30, 0.24);
+        arc(0.42, -0.38, 0.24, -Math.PI*0.48, 0.05, 12);
+        arc(0.42, -0.38, 0.42, -Math.PI*0.50, 0.08, 16);
+        arc(0.42, -0.38, 0.60, -Math.PI*0.52, 0.10, 18);
+      } else if (type === 'shield') {
+        const pts = [[0,-0.80],[0.68,-0.52],[0.62,0.08],[0.34,0.52],[0,0.82],[-0.34,0.52],[-0.62,0.08],[-0.68,-0.52]];
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i], q = pts[(i+1)%pts.length];
+          line(p[0], p[1], q[0], q[1]);
+          line(p[0]*0.78, p[1]*0.78, q[0]*0.78, q[1]*0.78);
+        }
+        line(-0.26, 0.02, -0.04, 0.24);
+        line(-0.04, 0.24, 0.32, -0.22);
+      } else {
+        // Intro star burst ring
+        arc(0, 0, 0.72, 0, Math.PI * 2, 32);
+        arc(0, 0, 0.42, 0, Math.PI * 2, 24);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          line(Math.cos(a)*0.22, Math.sin(a)*0.22, Math.cos(a)*0.94, Math.sin(a)*0.94);
+        }
+      }
+      return segs;
+    }
+
+    const PARTICLE_COUNT = 520;
+    const shapes = {};
+    ['burst','server','cctv','network','laptop','phone','shield'].forEach(key => {
+      const segs = buildLines(key);
+      const pts = [];
+      let totalLen = 0;
+      const lens = segs.map(s => { const l = Math.hypot(s[2]-s[0], s[3]-s[1]); totalLen += l; return l; });
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const target = (i / PARTICLE_COUNT) * totalLen;
+        let acc = 0, sIdx = 0;
+        for (; sIdx < segs.length - 1; sIdx++) {
+          if (acc + lens[sIdx] >= target) break;
+          acc += lens[sIdx];
+        }
+        const f = lens[sIdx] > 0 ? Math.min(1, Math.max(0, (target - acc) / lens[sIdx])) : 0.5;
+        const s = segs[sIdx];
+        pts.push([s[0] + (s[2]-s[0])*f, s[1] + (s[3]-s[1])*f]);
+      }
+      shapes[key] = { segs, pts };
+    });
+
+    // Floating background starlight dust
+    const dust = Array.from({ length: 130 }, (_, i) => ({
+      x: ((i * 73.13) % 100) / 100,
+      y: ((i * 41.77) % 100) / 100,
+      size: 1.4 + (i % 4) * 1.1,
+      speed: 0.015 + (i % 5) * 0.008,
+      phase: i * 1.7
+    }));
+
+    function drawFourPointStar(x, y, r, alpha, color) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.6);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.32, color);
+      grad.addColorStop(1, 'rgba(0,229,255,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f0fbff';
+      const inner = r * 0.16;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(inner, -inner, r, 0);
+      ctx.quadraticCurveTo(inner, inner, 0, r);
+      ctx.quadraticCurveTo(-inner, inner, -r, 0);
+      ctx.quadraticCurveTo(-inner, -inner, 0, -r);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCoverImage(img, x, y, w, h, zoom) {
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+      const ir = img.naturalWidth / img.naturalHeight;
+      const tr = w / h;
+      let sw, sh, sx, sy;
+      if (ir > tr) {
+        sh = img.naturalHeight; sw = sh * tr;
+        sx = (img.naturalWidth - sw) / 2; sy = 0;
+      } else {
+        sw = img.naturalWidth; sh = sw / tr;
+        sx = 0; sy = (img.naturalHeight - sh) / 2;
+      }
+      ctx.save();
+      ctx.translate(x + w/2, y + h/2);
+      ctx.scale(zoom, zoom);
+      ctx.drawImage(img, sx, sy, sw, sh, -w/2, -h/2, w, h);
+      ctx.restore();
+    }
+
+    function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+
+    function renderFrame(t) {
+      // Find active & previous scene
+      let idx = SCENES.findIndex(s => t >= s.start && t < s.end);
+      if (idx < 0) idx = SCENES.length - 1;
+      const sc = SCENES[idx];
+      const prevSc = SCENES[Math.max(0, idx - 1)];
+      const localT = t - sc.start;
+      const dur = sc.end - sc.start;
+      const prog = Math.min(1, Math.max(0, localT / dur));
+      const morphT = easeOutCubic(Math.min(1, localT / 0.48));
+      const enterT = easeOutCubic(Math.min(1, localT / 0.35));
+      const exitT = prog > 0.86 ? (1 - prog) / 0.14 : 1;
+      const alphaCard = Math.min(enterT, exitT);
+
+      // 1) Obsidian Dark Gradient Backdrop
+      const bg = ctx.createRadialGradient(W * 0.62, H * 0.45, W * 0.04, W * 0.5, H * 0.5, W * 0.85);
+      bg.addColorStop(0, '#0a1930');
+      bg.addColorStop(0.5, '#040812');
+      bg.addColorStop(1, '#020408');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle perspective tech grid floor
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.06)';
+      ctx.lineWidth = 1;
+      const gridStep = isVertical ? 60 : 64;
+      for (let gx = (t * 28) % gridStep; gx < W; gx += gridStep) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+      }
+      for (let gy = (t * 14) % gridStep; gy < H; gy += gridStep) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2) Ambient drifting starlight sparkles
+      for (let d = 0; d < dust.length; d++) {
+        const st = dust[d];
+        const sx = ((st.x + t * st.speed * 0.5) % 1) * W;
+        const sy = ((st.y - t * st.speed + 10) % 1) * H;
+        const tw = 0.25 + 0.65 * Math.abs(Math.sin(t * 2.8 + st.phase));
+        drawFourPointStar(sx, sy, st.size * (isVertical ? 1.2 : 1), tw * 0.72, '#00e5ff');
+      }
+
+      // Shockwave expanding cyan ring on each beat change
+      if (localT < 0.65) {
+        const ringP = easeOutCubic(localT / 0.65);
+        ctx.save();
+        ctx.strokeStyle = `rgba(0, 229, 255, ${(1 - ringP) * 0.55})`;
+        ctx.lineWidth = 3 * (1 - ringP) + 0.5;
+        ctx.beginPath();
+        const rCenterX = isVertical ? W * 0.5 : (sc.id === 'intro' || sc.id === 'outro' ? W * 0.5 : W * 0.68);
+        const rCenterY = isVertical ? H * 0.34 : H * 0.48;
+        ctx.arc(rCenterX, rCenterY, ringP * (isVertical ? 360 : 320), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Compute Sparkle Hologram Placement & Scale
+      const isCenter = sc.id === 'intro' || sc.id === 'outro';
+      const holoX = isVertical ? W * 0.5 : (isCenter ? W * 0.5 : W * 0.70);
+      const holoY = isVertical ? (isCenter ? H * 0.36 : H * 0.33) : (isCenter ? H * 0.42 : H * 0.48);
+      const holoScale = isVertical ? (isCenter ? 235 : 210) : (isCenter ? 215 : 205);
+
+      // 3) Crisp glowing blueprint wireframe behind sparkles
+      const curShape = shapes[sc.shape] || shapes.burst;
+      const prevShape = shapes[prevSc.shape] || shapes.burst;
+      ctx.save();
+      ctx.strokeStyle = `rgba(0, 229, 255, ${0.28 * alphaCard})`;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = '#00e5ff';
+      ctx.shadowBlur = 14;
+      const wobble = Math.sin(t * 2.2) * 0.04;
+      curShape.segs.forEach(s => {
+        const x1 = holoX + (s[0] * Math.cos(wobble) - s[1] * Math.sin(wobble)) * holoScale;
+        const y1 = holoY + (s[0] * Math.sin(wobble) + s[1] * Math.cos(wobble)) * holoScale;
+        const x2 = holoX + (s[2] * Math.cos(wobble) - s[3] * Math.sin(wobble)) * holoScale;
+        const y2 = holoY + (s[2] * Math.sin(wobble) + s[3] * Math.cos(wobble)) * holoScale;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      });
+      ctx.restore();
+
+      // 4) Morphing 4-Point Electric Cyan Sparkles along shape silhouette!
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const pA = prevShape.pts[i];
+        const pB = curShape.pts[i];
+        const px = pA[0] + (pB[0] - pA[0]) * morphT;
+        const py = pA[1] + (pB[1] - pA[1]) * morphT;
+        // Swirl sparkle offset mid-morph for magic dust transition
+        const swirl = Math.sin(morphT * Math.PI) * 0.14;
+        const sx = holoX + (px * Math.cos(wobble + swirl) - py * Math.sin(wobble + swirl)) * holoScale + Math.sin(t * 6 + i) * swirl * 90;
+        const sy = holoY + (px * Math.sin(wobble + swirl) + py * Math.cos(wobble + swirl)) * holoScale + Math.cos(t * 5 + i) * swirl * 90;
+        const twinkle = 0.6 + 0.4 * Math.sin(t * 7.5 + i * 1.13);
+        const starR = (i % 7 === 0 ? 7.6 : i % 3 === 0 ? 4.8 : 3.2) * (isVertical ? 1.1 : 1.0);
+        drawFourPointStar(sx, sy, starR, twinkle * (0.85 + 0.15 * morphT), i % 5 === 0 ? '#ffffff' : sc.color);
+      }
+
+      // 5) Dark-Studio Real Product Photo Card (on non-intro/outro scenes)
+      if (!isCenter) {
+        const cardW = isVertical ? W * 0.78 : W * 0.42;
+        const cardH = cardW * (9 / 16);
+        const cardX = isVertical ? (W - cardW) / 2 : W * 0.065;
+        const cardY = isVertical ? H * 0.56 : H * 0.36;
+        const slideOffset = (1 - enterT) * 28;
+
+        ctx.save();
+        ctx.globalAlpha = alphaCard;
+        roundRect(cardX, cardY + slideOffset, cardW, cardH, 20);
+        ctx.clip();
+        drawCoverImage(imgCache[sc.img], cardX, cardY + slideOffset, cardW, cardH, 1.02 + prog * 0.09);
+        // Inner cyan gradient vignette
+        const vig = ctx.createLinearGradient(0, cardY + cardH * 0.5, 0, cardY + cardH);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, 'rgba(4,9,18,0.65)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(cardX, cardY + slideOffset, cardW, cardH);
+        ctx.restore();
+
+        // Glowing rounded border
+        ctx.save();
+        ctx.globalAlpha = alphaCard;
+        roundRect(cardX, cardY + slideOffset, cardW, cardH, 20);
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.58)';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 22;
+        ctx.stroke();
+        ctx.restore();
+
+        // Left/Top Crisp Typography
+        ctx.save();
+        ctx.globalAlpha = alphaCard;
+        const tx = isVertical ? W / 2 : cardX;
+        const ty = isVertical ? H * 0.14 : cardY - 48;
+        ctx.textAlign = isVertical ? 'center' : 'left';
+        ctx.fillStyle = '#00e5ff';
+        ctx.font = `600 ${isVertical ? 22 : 18}px "JetBrains Mono", monospace`;
+        ctx.fillText(sc.tag, tx, ty - (isVertical ? 26 : 62) + slideOffset * 0.5);
+
+        ctx.fillStyle = '#f4f9ff';
+        ctx.font = `700 ${isVertical ? 54 : 52}px "Space Grotesk", sans-serif`;
+        ctx.shadowColor = 'rgba(0, 229, 255, 0.35)';
+        ctx.shadowBlur = 16;
+        ctx.fillText(sc.title, tx, ty + (isVertical ? 28 : -8) + slideOffset * 0.5);
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#b0c4db';
+        ctx.font = `500 ${isVertical ? 24 : 21}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText(sc.sub, tx, ty + (isVertical ? 66 : 26) + slideOffset * 0.5);
+        ctx.restore();
+      } else {
+        // Center Intro / Outro Title Lockup
+        ctx.save();
+        ctx.globalAlpha = alphaCard;
+        ctx.textAlign = 'center';
+        const baseY = isVertical ? H * 0.66 : H * 0.72;
+        ctx.fillStyle = '#00e5ff';
+        ctx.font = `600 ${isVertical ? 22 : 20}px "JetBrains Mono", monospace`;
+        ctx.fillText(sc.tag, W / 2, baseY - (isVertical ? 52 : 58));
+
+        ctx.fillStyle = '#f4f9ff';
+        ctx.shadowColor = 'rgba(0, 229, 255, 0.55)';
+        ctx.shadowBlur = 24;
+        ctx.font = `700 ${isVertical ? 68 : 74}px "Space Grotesk", sans-serif`;
+        ctx.fillText(sc.title, W / 2, baseY + (isVertical ? 14 : 12));
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#e0f7ff';
+        ctx.font = `600 ${isVertical ? 26 : 25}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText(sc.sub, W / 2, baseY + (isVertical ? 62 : 58));
+        ctx.restore();
+
+        // Outro twin mini preview thumbnails (Printer + Refill Kit)
+        if (sc.id === 'outro') {
+          const tw = isVertical ? 190 : 210, th = tw * (9/16), gap = 18;
+          const totalW = tw * 2 + gap;
+          const ox = (W - totalW) / 2;
+          const oy = isVertical ? H * 0.76 : H * 0.80;
+          [sc.img, sc.img2].forEach((src, i) => {
+            const x = ox + i * (tw + gap);
+            ctx.save();
+            ctx.globalAlpha = alphaCard * 0.92;
+            roundRect(x, oy, tw, th, 12);
+            ctx.clip();
+            drawCoverImage(imgCache[src], x, oy, tw, th, 1.04);
+            ctx.restore();
+            ctx.save();
+            ctx.globalAlpha = alphaCard * 0.92;
+            roundRect(x, oy, tw, th, 12);
+            ctx.strokeStyle = 'rgba(0,229,255,0.55)';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+      }
+
+      // 6) Top subtle watermark & bottom 9-second progress bar baked into video
+      ctx.save();
+      ctx.fillStyle = 'rgba(224, 247, 255, 0.72)';
+      ctx.font = `600 ${isVertical ? 18 : 15}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'left';
+      ctx.fillText('YMS SOLUTIONS • PRODUCT CATALOG', 34, 40);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillText(`${t.toFixed(1)}s / 9.0s`, W - 34, 40);
+
+      // Bottom hairline timeline bar
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.fillRect(0, H - 6, W, 6);
+      const pg = ctx.createLinearGradient(0, 0, W, 0);
+      pg.addColorStop(0, '#2563eb');
+      pg.addColorStop(0.5, '#0ea5e9');
+      pg.addColorStop(1, '#00e5ff');
+      ctx.fillStyle = pg;
+      ctx.fillRect(0, H - 6, W * (t / TOTAL_DURATION), 6);
+      ctx.restore();
+
+      // Update UI controls
+      scrubber.value = t.toFixed(2);
+      timeEl.textContent = `${t.toFixed(1)}s / 9.0s`;
+      chips.forEach((ch, ci) => ch.classList.toggle('is-active', ci === idx));
+    }
+
+    function setRatio(vertical) {
+      isVertical = vertical;
+      W = vertical ? 720 : 1280;
+      H = vertical ? 1280 : 720;
+      canvas.width = W;
+      canvas.height = H;
+      stage.classList.toggle('is-vertical', vertical);
+      r169Btn.classList.toggle('is-active', !vertical);
+      r916Btn.classList.toggle('is-active', vertical);
+      renderFrame(elapsed);
+    }
+
+    r169Btn.addEventListener('click', () => setRatio(false));
+    r916Btn.addEventListener('click', () => setRatio(true));
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '❚❚ Pause' : '▶ Play';
+      lastTs = performance.now();
+    });
+
+    replayBtn.addEventListener('click', () => {
+      elapsed = 0;
+      playing = true;
+      playBtn.textContent = '❚❚ Pause';
+      lastTs = performance.now();
+    });
+
+    scrubber.addEventListener('input', () => {
+      elapsed = parseFloat(scrubber.value) || 0;
+      renderFrame(elapsed);
+    });
+
+    chips.forEach(ch => {
+      ch.addEventListener('click', () => {
+        elapsed = parseFloat(ch.getAttribute('data-seek')) || 0;
+        renderFrame(elapsed);
+      });
+    });
+
+    // 1-Click Real 9s HD Video Export (.webm) via Canvas captureStream + MediaRecorder
+    exportBtn.addEventListener('click', () => {
+      if (recording) return;
+      if (typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+        statusEl.textContent = 'Your browser does not support video export. Try Chrome or Edge.';
+        return;
+      }
+      recording = true;
+      exportBtn.disabled = true;
+      exportBtn.textContent = '● Recording 9s...';
+      statusEl.textContent = 'Rendering 9.0s sparkle product catalog video — please wait 9 seconds...';
+
+      elapsed = 0;
+      playing = true;
+      playBtn.textContent = '❚❚ Pause';
+      lastTs = performance.now();
+
+      const stream = canvas.captureStream(30);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+      const chunks = [];
+      const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `yms-solutions-catalog-sparkle-9s-${isVertical ? '9x16' : '16x9'}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        recording = false;
+        exportBtn.disabled = false;
+        exportBtn.textContent = '⬇ Download 9s Video (.webm)';
+        statusEl.textContent = '✓ Downloaded! Ready to upload to WhatsApp, YouTube, or Instagram.';
+      };
+
+      recorder.start();
+      const startRecord = performance.now();
+      const stopCheck = setInterval(() => {
+        if (performance.now() - startRecord >= TOTAL_DURATION * 1000 + 180) {
+          clearInterval(stopCheck);
+          if (recorder.state !== 'inactive') recorder.stop();
+        }
+      }, 100);
+    });
+
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+      if (playing && !document.hidden) {
+        elapsed += dt;
+        if (elapsed >= TOTAL_DURATION) elapsed = recording ? TOTAL_DURATION : 0;
+      }
+      renderFrame(elapsed);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
