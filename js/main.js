@@ -211,95 +211,20 @@
   });
 
   /* ------------------------------------------------------------------------
-     5c. Hero Live Motion Reel (Ken Burns + Auto-Sync to 3D Sparkle Shapes)
+     5c. Hero Mini-Stat Sparkle Shape Picker (Pure Sparkle, No Video/Images)
      ------------------------------------------------------------------------ */
-  const heroReel = document.getElementById('hero-reel');
-  if (heroReel) {
-    const slides = Array.prototype.slice.call(heroReel.querySelectorAll('.hero-reel__slide'));
-    const captionEl = document.getElementById('reel-caption');
-    const tagEl = document.getElementById('reel-tag');
-    const counterEl = document.getElementById('reel-counter');
-    const reelBar = document.getElementById('reel-progress-bar');
-    const toggleBtn = document.getElementById('reel-toggle');
-    const jumpBtns = Array.prototype.slice.call(document.querySelectorAll('[data-reel-jump]'));
-    const DURATION = 4800;
-    const reducedMotion =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let currentIdx = 0;
-    let paused = reducedMotion;
-    let elapsed = 0;
-    let lastTick = performance.now();
-
-    function showSlide(index, syncSparkle, userTriggered) {
-      if (slides.length === 0) return;
-      currentIdx = ((index % slides.length) + slides.length) % slides.length;
-      slides.forEach(function (sl, i) {
-        if (i === currentIdx) {
-          sl.classList.remove('is-active');
-          void sl.offsetWidth;
-          sl.classList.add('is-active');
-        } else {
-          sl.classList.remove('is-active');
-        }
-      });
-
-      const active = slides[currentIdx];
-      if (captionEl) captionEl.textContent = active.getAttribute('data-reel-caption') || '';
-      if (tagEl) tagEl.textContent = active.getAttribute('data-reel-tag') || '';
-      if (counterEl) {
-        counterEl.textContent =
-          String(currentIdx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  const pickBtns = Array.prototype.slice.call(document.querySelectorAll('[data-sparkle-pick]'));
+  pickBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const shape = btn.getAttribute('data-sparkle-pick');
+      if (shape && typeof window.setSparkleShape === 'function') {
+        window.setSparkleShape(shape, true);
       }
-
-      const statGroup = active.getAttribute('data-reel-stat');
-      jumpBtns.forEach(function (btn, bi) {
-        btn.classList.toggle('is-active', String(bi) === statGroup);
-      });
-
-      if (syncSparkle && window.scrollY < 260 && typeof window.setSparkleShape === 'function') {
-        const nextShape = active.getAttribute('data-reel-shape');
-        if (nextShape) window.setSparkleShape(nextShape, Boolean(userTriggered));
-      }
-      elapsed = 0;
-    }
-
-    jumpBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const idx = parseInt(btn.getAttribute('data-reel-jump') || '0', 10);
-        showSlide(idx, true, true);
+      pickBtns.forEach(function (b) {
+        b.classList.toggle('is-active', b === btn);
       });
     });
-
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', function () {
-        paused = !paused;
-        heroReel.classList.toggle('is-paused', paused);
-        toggleBtn.setAttribute('aria-pressed', String(paused));
-        toggleBtn.setAttribute('aria-label', paused ? 'Play showcase animation' : 'Pause showcase animation');
-        toggleBtn.textContent = paused ? '▶' : '❚❚';
-        lastTick = performance.now();
-      });
-    }
-
-    function reelLoop(now) {
-      const dt = Math.min(200, now - lastTick);
-      lastTick = now;
-      if (!paused && !document.hidden) {
-        elapsed += dt;
-        if (reelBar) {
-          reelBar.style.width = Math.min(100, (elapsed / DURATION) * 100).toFixed(1) + '%';
-        }
-        if (elapsed >= DURATION) {
-          showSlide(currentIdx + 1, true, false);
-        }
-      }
-      requestAnimationFrame(reelLoop);
-    }
-
-    heroReel.classList.toggle('is-paused', paused);
-    requestAnimationFrame(reelLoop);
-  }
+  });
 
   /* ------------------------------------------------------------------------
      6. Live IST Studio Clock in Footer (#ist-time)

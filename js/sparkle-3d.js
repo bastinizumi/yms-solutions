@@ -272,9 +272,15 @@
       var m = SHAPE_META[shapeId] || SHAPE_META.server;
       if (tagEl) tagEl.textContent = m.tag;
       if (labelEl) labelEl.textContent = m.label;
+      var heroPill = document.getElementById('hero-shape-pill');
+      if (heroPill) heroPill.textContent = m.label;
       btns.forEach(function (btn) {
         btn.classList.toggle('is-active', btn.getAttribute('data-hud-shape') === m.id);
       });
+      var heroPicks = document.querySelectorAll('[data-sparkle-pick]');
+      for (var hp = 0; hp < heroPicks.length; hp++) {
+        heroPicks[hp].classList.toggle('is-active', heroPicks[hp].getAttribute('data-sparkle-pick') === m.id);
+      }
     };
   }
   mountHUD();

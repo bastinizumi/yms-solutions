@@ -245,40 +245,27 @@
           <svg class="sparkle-corner" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 1L14.4 9.6L23 12L14.4 14.4L12 23L9.6 14.4L1 12L9.6 9.6Z"/>
           </svg>
-          <div class="hero-visual__frame" id="hero-reel" aria-roledescription="carousel" aria-label="YMS Solutions Animated Hardware Showcase">
-            <div class="hero-reel__stage">
-              <img src="assets/hero-hardware.jpg" alt="Complete enterprise IT hardware suite — laptop, rackmount switch, dome CCTV camera, and IP desk phone" class="hero-reel__slide is-active" data-reel-caption="YMS Solutions • Complete IT Suite" data-reel-tag="ALL-IN-ONE" data-reel-shape="server" data-reel-stat="0" width="1280" height="720">
-              <img src="assets/hw-cctv-pro.jpg" alt="IP and analog CCTV dome and bullet cameras with NVR recorder" class="hero-reel__slide" data-reel-caption="CCTV &amp; Biometric Security" data-reel-tag="SURVEILLANCE" data-reel-shape="cctv" data-reel-stat="1" width="1280" height="720" loading="lazy" decoding="async">
-              <img src="assets/hw-networking-pro.jpg" alt="Enterprise managed rackmount switch and firewall appliance" class="hero-reel__slide" data-reel-caption="Networking &amp; Firewall Systems" data-reel-tag="INFRASTRUCTURE" data-reel-shape="network" data-reel-stat="0" width="1280" height="720" loading="lazy" decoding="async">
-              <img src="assets/hw-computing-pro.jpg" alt="Enterprise laptop and desktop workstation display" class="hero-reel__slide" data-reel-caption="Laptops &amp; Workstations" data-reel-tag="COMPUTING" data-reel-shape="laptop" data-reel-stat="2" width="1280" height="720" loading="lazy" decoding="async">
-              <img src="assets/hw-ippbx-pro.jpg" alt="Enterprise IP desk phone and SIP PBX telephony system" class="hero-reel__slide" data-reel-caption="IP-PBX, UCM &amp; EPABX Voice" data-reel-tag="TELECOM" data-reel-shape="phone" data-reel-stat="3" width="1280" height="720" loading="lazy" decoding="async">
-              <img src="assets/hw-antivirus-pro.jpg" alt="Endpoint antivirus and enterprise cybersecurity shield on laptop" class="hero-reel__slide" data-reel-caption="Endpoint &amp; Firewall Protection" data-reel-tag="CYBER SECURITY" data-reel-shape="shield" data-reel-stat="2" width="1280" height="720" loading="lazy" decoding="async">
+          <div class="hero-visual__frame hero-visual__frame--sparkle">
+            <div class="holo-slot holo-slot--hero" title="Click to morph sparkle shape" aria-label="Interactive electric sparkle hardware hologram"></div>
+            <div class="hero-sparkle-meta">
+              <span class="mono-label">YMS Solutions • Tamil Nadu</span>
+              <span class="pill" style="padding: 4px 11px; font-size: 0.7rem;" id="hero-shape-pill">Server Rack</span>
             </div>
-            <div class="hero-reel__scan" aria-hidden="true"></div>
-            <div class="hero-reel__top">
-              <span class="hero-reel__live"><span class="hero-reel__dot" aria-hidden="true"></span><span id="reel-tag">ALL-IN-ONE</span></span>
-              <button type="button" id="reel-toggle" class="hero-reel__btn" aria-label="Pause showcase animation" aria-pressed="false">❚❚</button>
-            </div>
-            <div class="hero-visual__overlay">
-              <span class="mono-label" id="reel-caption">YMS Solutions • Complete IT Suite</span>
-              <span class="pill" style="padding: 4px 11px; font-size: 0.7rem;" id="reel-counter">01 / 06</span>
-            </div>
-            <div class="hero-reel__progress" aria-hidden="true"><span id="reel-progress-bar"></span></div>
           </div>
           <div class="hero-visual__strip">
-            <button type="button" class="mini-stat mini-stat--btn is-active" data-reel-jump="0">
+            <button type="button" class="mini-stat mini-stat--btn is-active" data-sparkle-pick="server">
               <span class="mini-stat__label">Core</span>
               <span class="mini-stat__value">Servers</span>
             </button>
-            <button type="button" class="mini-stat mini-stat--btn" data-reel-jump="1">
+            <button type="button" class="mini-stat mini-stat--btn" data-sparkle-pick="cctv">
               <span class="mini-stat__label">Security</span>
               <span class="mini-stat__value">CCTV &amp; Biometric</span>
             </button>
-            <button type="button" class="mini-stat mini-stat--btn" data-reel-jump="3">
+            <button type="button" class="mini-stat mini-stat--btn" data-sparkle-pick="laptop">
               <span class="mini-stat__label">Systems</span>
               <span class="mini-stat__value">Workstations</span>
             </button>
-            <button type="button" class="mini-stat mini-stat--btn" data-reel-jump="4">
+            <button type="button" class="mini-stat mini-stat--btn" data-sparkle-pick="phone">
               <span class="mini-stat__label">Voice</span>
               <span class="mini-stat__value">IP-PBX &amp; UCM</span>
             </button>
