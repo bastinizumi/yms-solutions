@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YMS Solutions — 9s Creative Sparkle Catalog Film</title>
+  <meta name="description" content="Watch and download the smooth 60fps 9-second YMS Solutions creative sparkle morph film featuring Server Rack, CCTV Camera, Networking, Laptops, IP Telecom, Printers, Refill & Cyber Shield.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .reel-page {
+      padding: 28px 0 68px;
+    }
+    .reel-shell {
+      position: relative;
+      padding: 18px;
+      border-radius: 26px;
+      background: linear-gradient(155deg, rgba(8, 16, 32, 0.92), rgba(3, 6, 12, 0.95));
+      border: 1px solid rgba(0, 229, 255, 0.30);
+      box-shadow: 0 30px 72px rgba(0, 0, 0, 0.8), 0 0 42px rgba(0, 229, 255, 0.14);
+    }
+    .reel-viewport {
+      position: relative;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #020409;
+      border: 1px solid rgba(0, 229, 255, 0.34);
+      aspect-ratio: 16 / 9;
+      cursor: pointer;
+    }
+    .reel-viewport.is-vertical {
+      max-width: 410px;
+      aspect-ratio: 9 / 16;
+    }
+    #reel-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .reel-tap-hint {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(2, 5, 12, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .reel-viewport.is-paused .reel-tap-hint {
+      opacity: 1;
+    }
+    .reel-tap-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #e0f7ff, #00e5ff);
+      color: #030712;
+      font-size: 1.7rem;
+      padding-left: 5px;
+      box-shadow: 0 0 36px rgba(0, 229, 255, 0.72);
+    }
+    .reel-controls {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .reel-scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .reel-scrubber {
+      flex: 1;
+      height: 6px;
+      accent-color: #00e5ff;
+      cursor: pointer;
+    }
+    .reel-time {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--white-cyan);
+      min-width: 84px;
+      text-align: right;
+    }
+    .reel-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .reel-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip-active {
+      background: rgba(0, 229, 255, 0.22) !important;
+      border-color: var(--electric-cyan) !important;
+      color: var(--white-cyan) !important;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.24);
+    }
+    .reel-beats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 8px;
+    }
+    .beat-pill {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(8, 15, 30, 0.85);
+      border: 1px solid rgba(0, 229, 255, 0.16);
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .beat-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 229, 255, 0.45);
+    }
+    .beat-pill.is-active {
+      background: rgba(0, 229, 255, 0.15);
+      border-color: var(--electric-cyan);
+      color: var(--white-cyan);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
+    }
+    .beat-pill__sec {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      color: var(--electric-cyan);
+    }
+    .beat-pill__label {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .reel-status {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--electric-cyan);
+      min-height: 18px;
+    }
+    @media (max-width: 600px) {
+      .reel-shell { padding: 12px; }
+      .reel-btn-row { flex-direction: column; align-items: stretch; }
+      .reel-btn-group { width: 100%; }
+      .reel-btn-group .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-glow ambient-glow--tr"></div>
+    <div class="ambient-glow ambient-glow--bl"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a href="index.html" class="brand-link" aria-label="YMS Solutions Home">
+        <img src="assets/yms-logo.svg" alt="YMS Solutions" class="brand-logo" width="142" height="44">
+        <span class="brand-tag">
+          <span class="brand-tag__top">Your IT Partner</span>
+          <span class="brand-tag__sub">Smarter Tomorrow</span>
+        </span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary Navigation">
+        <div class="nav-item"><a href="index.html" class="nav-link">Home</a></div>
+        <div class="nav-item"><a href="services.html" class="nav-link">Services</a></div>
+        <div class="nav-item"><a href="products.html" class="nav-link is-active">Products</a></div>
+        <div class="nav-item"><a href="customers.html" class="nav-link">Customers</a></div>
+        <div class="nav-item"><a href="contact.html" class="nav-link">Contact</a></div>
+      </nav>
+      <div class="nav-actions">
+        <a href="products.html" class="btn btn--glass btn--sm nav-cta-desktop">← Product Catalog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <section class="reel-page">
+      <div class="container">
+        <div style="margin-bottom: 20px;">
+          <span class="eyebrow">
+            <svg class="eyebrow-spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+            </svg>
+            ULTRA-SMOOTH 60FPS • 9-SECOND SPARKLE MORPH FILM
+          </span>
+          <h1 class="page-title" style="margin-bottom: 8px;">Creative <span class="editorial-accent">Sparkle Reel</span></h1>
+          <p class="lead-text" style="max-width: 720px;">Smooth sprite-accelerated particle morphs across every YMS product line — live data pulses, sweeping CCTV radar, kinetic captions, optional sci-fi sound FX &amp; 1-click video download.</p>
+        </div>
+
+        <div class="reel-shell">
+          <div id="reel-viewport" class="reel-viewport" title="Click to Play / Pause">
+            <canvas id="reel-canvas" width="1280" height="720"></canvas>
+            <div class="reel-tap-hint" aria-hidden="true">
+              <div class="reel-tap-circle">▶</div>
+            </div>
+          </div>
+
+          <div class="reel-controls">
+            <div class="reel-scrubber-row">
+              <input id="reel-scrubber" class="reel-scrubber" type="range" min="0" max="9" step="0.01" value="0" aria-label="Video timeline">
+              <span id="reel-time" class="reel-time">0.0s / 9.0s</span>
+            </div>
+
+            <div class="reel-btn-row">
+              <div class="reel-btn-group">
+                <button type="button" id="btn-play" class="btn btn--electric btn--sm btn--inline-mobile">❚❚ Pause</button>
+                <button type="button" id="btn-replay" class="btn btn--glass btn--sm btn--inline-mobile">↺ Replay</button>
+                <button type="button" id="btn-sound" class="btn btn--glass btn--sm btn--inline-mobile">🔇 Sound FX</button>
+                <button type="button" id="btn-wide" class="btn btn--glass btn--sm btn--inline-mobile chip-active">16:9</button>
+                <button type="button" id="btn-tall" class="btn btn--glass btn--sm btn--inline-mobile">9:16 Reel</button>
+              </div>
+              <div class="reel-btn-group">
+                <button type="button" id="btn-export" class="btn btn--electric btn--sm btn--inline-mobile">⬇ Save 9s Video (.webm)</button>
+              </div>
+            </div>
+
+            <div id="reel-status" class="reel-status" role="status" aria-live="polite"></div>
+
+            <div class="reel-beats" id="reel-beats">
+              <button type="button" class="beat-pill is-active" data-jump="0.00"><span class="beat-pill__sec">0.0 – 1.2s</span><span class="beat-pill__label">✦ Ignition Intro</span></button>
+              <button type="button" class="beat-pill" data-jump="1.22"><span class="beat-pill__sec">1.2 – 2.5s</span><span class="beat-pill__label">Server Rack</span></button>
+              <button type="button" class="beat-pill" data-jump="2.52"><span class="beat-pill__sec">2.5 – 3.8s</span><span class="beat-pill__label">CCTV Radar</span></button>
+              <button type="button" class="beat-pill" data-jump="3.82"><span class="beat-pill__sec">3.8 – 5.1s</span><span class="beat-pill__label">Network Mesh</span></button>
+              <button type="button" class="beat-pill" data-jump="5.12"><span class="beat-pill__sec">5.1 – 6.4s</span><span class="beat-pill__label">Workstation</span></button>
+              <button type="button" class="beat-pill" data-jump="6.42"><span class="beat-pill__sec">6.4 – 7.7s</span><span class="beat-pill__label">IP Telecom</span></button>
+              <button type="button" class="beat-pill" data-jump="7.72"><span class="beat-pill__sec">7.7 – 9.0s</span><span class="beat-pill__label">Shield Finale</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var canvas = document.getElementById('reel-canvas');
+    var ctx = canvas.getContext('2d', { alpha: false });
+    var viewport = document.getElementById('reel-viewport');
+    var scrubber = document.getElementById('reel-scrubber');
+    var timeEl = document.getElementById('reel-time');
+    var playBtn = document.getElementById('btn-play');
+    var replayBtn = document.getElementById('btn-replay');
+    var soundBtn = document.getElementById('btn-sound');
+    var wideBtn = document.getElementById('btn-wide');
+    var tallBtn = document.getElementById('btn-tall');
+    var exportBtn = document.getElementById('btn-export');
+    var statusEl = document.getElementById('reel-status');
+    var beatBtns = Array.prototype.slice.call(document.querySelectorAll('[data-jump]'));
+
+    var DURATION = 9.0;
+    var W = 1280;
+    var H = 720;
+    var vertical = false;
+    var playing = true;
+    var soundOn = false;
+    var recording = false;
+    var currentTime = 0;
+    var lastFrame = performance.now();
+    var lastBeatIdx = -1;
+    var audioCtx = null;
+
+    var BEATS = [
+      { id: 'intro',   s: 0.0, e: 1.2, tag: 'COMPLETE IT SOLUTIONS',   title: 'YMS SOLUTIONS',        sub: 'Innovate  •  Secure  •  Grow',           shape: 'emblem',  img: 'assets/hero-hardware.jpg',     accent: '#00e5ff' },
+      { id: 'server',  s: 1.2, e: 2.5, tag: '01 / INFRASTRUCTURE',     title: 'Enterprise Servers',   sub: 'Windows • Linux • Domain • Backup',      shape: 'server',  img: 'assets/hw-server-rack.jpg',    accent: '#00e5ff' },
+      { id: 'cctv',    s: 2.5, e: 3.8, tag: '02 / SURVEILLANCE',       title: 'CCTV & Biometrics',    sub: 'IP Cameras • DVR / NVR • eSSL • MATRIX', shape: 'cctv',    img: 'assets/hw-cctv-pro.jpg',       accent: '#38bdf8' },
+      { id: 'network', s: 3.8, e: 5.1, tag: '03 / CONNECTIVITY',       title: 'Network & Firewall',   sub: 'Fortinet • Cisco • Switches • Wi-Fi',    shape: 'network', img: 'assets/hw-networking-pro.jpg', accent: '#00e5ff' },
+      { id: 'laptop',  s: 5.1, e: 6.4, tag: '04 / COMPUTING',          title: 'Laptops & Desktops',   sub: 'Dell • HP • Lenovo • Custom Builds',     shape: 'laptop',  img: 'assets/hw-computing-pro.jpg',  accent: '#22d3ee' },
+      { id: 'phone',   s: 6.4, e: 7.7, tag: '05 / TELECOM & VOICE',    title: 'IP-PBX • UCM • EPABX', sub: 'SIP Trunks • VoIP Gateways • Intercom',  shape: 'phone',   img: 'assets/hw-ippbx-pro.jpg',      accent: '#38bdf8' },
+      { id: 'finale',  s: 7.7, e: 9.0, tag: 'PRINT • REFILL • SHIELD', title: 'YMS SOLUTIONS',        sub: '+91 96299 39968  •  ymssolutions.in',    shape: 'shield',  img: 'assets/hw-printer-pro.jpg',    img2: 'assets/hw-refill-pro.jpg', img3: 'assets/hw-antivirus-pro.jpg', accent: '#00e5ff' }
+    ];
+
+    /* --------------------------------------------------------------------
+       1) Pre-render 4-Point Sparkle Sprites ONCE (Zero per-frame allocations!)
+       -------------------------------------------------------------------- */
+    function makeStarSprite(coreColor, glowColor) {
+      var c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      var g = c.getContext('2d');
+      var cx = 32;
+      var rg = g.createRadialGradient(cx, cx, 0, cx, cx, 28);
+      rg.addColorStop(0, coreColor);
+      rg.addColorStop(0.22, glowColor);
+      rg.addColorStop(0.55, 'rgba(14,165,233,0.16)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, 64, 64);
+
+      g.fillStyle = coreColor;
+      g.beginPath();
+      g.moveTo(cx, 3);
+      g.quadraticCurveTo(cx + 3.5, cx - 3.5, 61, cx);
+      g.quadraticCurveTo(cx + 3.5, cx + 3.5, cx, 61);
+      g.quadraticCurveTo(cx - 3.5, cx + 3.5, 3, cx);
+      g.quadraticCurveTo(cx - 3.5, cx - 3.5, cx, 3);
+      g.closePath();
+      g.fill();
+      return c;
+    }
+
+    var spriteCyan  = makeStarSprite('#f4fcff', 'rgba(0,229,255,0.9)');
+    var spriteWhite = makeStarSprite('#ffffff', 'rgba(186,245,255,0.95)');
+    var spriteBlue  = makeStarSprite('#e0f7ff', 'rgba(56,189,248,0.85)');
+
+    /* --------------------------------------------------------------------
+       2) Preload Real Dark-Studio Product Photos
+       -------------------------------------------------------------------- */
+    var photos = {};
+    BEATS.forEach(function (b) {
+      [b.img, b.img2, b.img3].forEach(function (src) {
+        if (!src || photos[src]) return;
+        var im = new Image();
+        im.src = src;
+        photos[src] = im;
+      });
+    });
+
+    /* --------------------------------------------------------------------
+       3) Pre-computed Crisp Hardware Blueprint Shapes (Normalized [-1, 1])
+       -------------------------------------------------------------------- */
+    function buildBlueprint(name) {
+      var segs = [];
+      function L(x1, y1, x2, y2) { segs.push([x1, y1, x2, y2]); }
+      function R(cx, cy, w, h) {
+        var hw = w * 0.5, hh = h * 0.5;
+        L(cx - hw, cy - hh, cx + hw, cy - hh);
+        L(cx + hw, cy - hh, cx + hw, cy + hh);
+        L(cx + hw, cy + hh, cx - hw, cy + hh);
+        L(cx - hw, cy + hh, cx - hw, cy - hh);
+      }
+      function A(cx, cy, r, a0, a1, n) {
+        for (var i = 0; i < n; i++) {
+          var t0 = a0 + (a1 - a0) * (i / n);
+          var t1 = a0 + (a1 - a0) * ((i + 1) / n);
+          L(cx + Math.cos(t0) * r, cy + Math.sin(t0) * r, cx + Math.cos(t1) * r, cy + Math.sin(t1) * r);
+        }
+      }
+
+      if (name === 'server') {
+        R(0, 0, 0.96, 1.54);
+        R(0, 0, 0.84, 1.40);
+        for (var u = 0; u < 6; u++) {
+          var uy = -0.56 + u * 0.224;
+          R(0, uy, 0.74, 0.16);
+          L(-0.14, uy - 0.08, -0.14, uy + 0.08);
+          L(0.16, uy - 0.08, 0.16, uy + 0.08);
+        }
+        L(-0.46, -0.77, -0.36, -0.88);
+        L(0.46, -0.77, 0.36, -0.88);
+      } else if (name === 'cctv') {
+        R(-0.14, -0.08, 0.92, 0.44);
+        L(-0.64, -0.35, 0.48, -0.35);
+        L(0.48, -0.35, 0.38, -0.16);
+        A(0.35, -0.08, 0.21, 0, Math.PI * 2, 22);
+        A(0.35, -0.08, 0.12, 0, Math.PI * 2, 16);
+        A(0.35, -0.08, 0.045, 0, Math.PI * 2, 10);
+        L(-0.24, 0.14, -0.46, 0.56);
+        L(-0.12, 0.14, -0.34, 0.56);
+        R(-0.62, 0.52, 0.10, 0.54);
+        L(-0.34, 0.56, -0.57, 0.56);
+      } else if (name === 'network') {
+        R(0, 0.24, 1.32, 0.26);
+        for (var p = 0; p < 8; p++) R(-0.50 + p * 0.143, 0.24, 0.09, 0.10);
+        A(0, 0.04, 0.30, -Math.PI * 0.80, -Math.PI * 0.20, 14);
+        A(0, 0.04, 0.54, -Math.PI * 0.82, -Math.PI * 0.18, 18);
+        A(0, 0.04, 0.78, -Math.PI * 0.84, -Math.PI * 0.16, 22);
+        var nodes = [[-0.82, -0.46], [0.82, -0.46], [0, -0.82], [-0.60, 0.72], [0.60, 0.72]];
+        nodes.forEach(function (n) {
+          A(n[0], n[1], 0.09, 0, Math.PI * 2, 12);
+          L(n[0], n[1], 0, 0.11);
+        });
+      } else if (name === 'laptop') {
+        R(0, -0.22, 1.18, 0.70);
+        R(0, -0.22, 1.06, 0.58);
+        L(-0.59, 0.13, -0.80, 0.54);
+        L(0.59, 0.13, 0.80, 0.54);
+        L(-0.80, 0.54, 0.80, 0.54);
+        L(-0.80, 0.60, 0.80, 0.60);
+        L(-0.54, 0.27, 0.54, 0.27);
+        L(-0.62, 0.39, 0.62, 0.39);
+      } else if (name === 'phone') {
+        R(0.14, 0.06, 0.94, 0.96);
+        R(0.14, -0.20, 0.66, 0.26);
+        for (var rr = 0; rr < 3; rr++) {
+          for (var cc = 0; cc < 3; cc++) {
+            R(-0.08 + cc * 0.22, 0.14 + rr * 0.14, 0.13, 0.08);
+          }
+        }
+        R(-0.48, 0.04, 0.24, 1.06);
+        R(-0.48, -0.36, 0.30, 0.22);
+        R(-0.48, 0.44, 0.30, 0.22);
+      } else if (name === 'shield') {
+        var sp = [[0,-0.84],[0.70,-0.54],[0.64,0.08],[0.34,0.54],[0,0.84],[-0.34,0.54],[-0.64,0.08],[-0.70,-0.54]];
+        for (var si = 0; si < sp.length; si++) {
+          var p1 = sp[si], p2 = sp[(si + 1) % sp.length];
+          L(p1[0], p1[1], p2[0], p2[1]);
+          L(p1[0] * 0.78, p1[1] * 0.78, p2[0] * 0.78, p2[1] * 0.78);
+        }
+        L(-0.26, 0.02, -0.05, 0.24);
+        L(-0.05, 0.24, 0.32, -0.22);
+      } else {
+        // YMS Geometric Emblem Burst
+        A(0, 0, 0.78, 0, Math.PI * 2, 32);
+        A(0, 0, 0.48, 0, Math.PI * 2, 24);
+        for (var k = 0; k < 8; k++) {
+          var ka = (k / 8) * Math.PI * 2;
+          L(Math.cos(ka) * 0.18, Math.sin(ka) * 0.18, Math.cos(ka) * 0.96, Math.sin(ka) * 0.96);
+        }
+      }
+      return segs;
+    }
+
+    var SPARK_COUNT = 260;
+    var SHAPES = {};
+    ['emblem', 'server', 'cctv', 'network', 'laptop', 'phone', 'shield'].forEach(function (key) {
+      var segs = buildBlueprint(key);
+      var total = 0;
+      var lens = segs.map(function (s) {
+        var d = Math.hypot(s[2] - s[0], s[3] - s[1]);
+        total += d;
+        return d;
+      });
+      if (total <= 0) total = 1;
+      var pts = [];
+      for (var i = 0; i < SPARK_COUNT; i++) {
+        var target = (i / SPARK_COUNT) * total;
+        var acc = 0;
+        var si = 0;
+        while (si < segs.length - 1 && acc + lens[si] < target) {
+          acc += lens[si];
+          si++;
+        }
+        var f = lens[si] > 0 ? Math.max(0, Math.min(1, (target - acc) / lens[si])) : 0.5;
+        var sg = segs[si];
+        pts.push([sg[0] + (sg[2] - sg[0]) * f, sg[1] + (sg[3] - sg[1]) * f]);
+      }
+      SHAPES[key] = { segs: segs, pts: pts };
+    });
+
+    // Background Ambient Dust
+    var DUST = [];
+    for (var di = 0; di < 68; di++) {
+      DUST.push({
+        x: ((di * 53.7) % 100) / 100,
+        y: ((di * 29.3) % 100) / 100,
+        sz: 12 + (di % 4) * 5,
+        sp: 0.015 + (di % 5) * 0.009,
+        ph: di * 1.37
+      });
+    }
+
+    /* --------------------------------------------------------------------
+       4) Web Audio Cyber Whoosh FX (Optional, zero external audio files)
+       -------------------------------------------------------------------- */
+    function playBeatChime(index) {
+      if (!soundOn || !playing) return;
+      try {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var now = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        var freqs = [330, 440, 494, 523, 587, 659, 880];
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freqs[index % freqs.length] * 0.72, now);
+        osc.frequency.exponentialRampToValueAtTime(freqs[index % freqs.length], now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.075, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.44);
+      } catch (e) {}
+    }
+
+    function easeOutExpo(x) { return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); }
+    function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+
+    function clipRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCover(img, x, y, w, h, zoom) {
+      if (!img || !img.complete || img.naturalWidth <= 0) return;
+      var ir = img.naturalWidth / img.naturalHeight;
+      var tr = w / h;
+      var sw, sh, sx, sy;
+      if (ir > tr) {
+        sh = img.naturalHeight; sw = sh * tr;
+        sx = (img.naturalWidth - sw) * 0.5; sy = 0;
+      } else {
+        sw = img.naturalWidth; sh = sw / tr;
+        sx = 0; sy = (img.naturalHeight - sh) * 0.5;
+      }
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + h * 0.5);
+      ctx.scale(zoom, zoom);
+      ctx.drawImage(img, sx, sy, sw, sh, -w * 0.5, -h * 0.5, w, h);
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------
+       5) Ultra-Fast 60fps Frame Renderer (Zero shadowBlur inside loops!)
+       -------------------------------------------------------------------- */
+    function render(t) {
+      var idx = 0;
+      for (var b = 0; b < BEATS.length; b++) {
+        if (t >= BEATS[b].s && t < BEATS[b].e) { idx = b; break; }
+        if (t >= BEATS[BEATS.length - 1].s) idx = BEATS.length - 1;
+      }
+      if (idx !== lastBeatIdx) {
+        lastBeatIdx = idx;
+        playBeatChime(idx);
+        beatBtns.forEach(function (el, i) { el.classList.toggle('is-active', i === idx); });
+      }
+
+      var cur = BEATS[idx];
+      var prv = BEATS[Math.max(0, idx - 1)];
+      var lt = t - cur.s;
+      var dur = Math.max(0.1, cur.e - cur.s);
+      var p = Math.min(1, Math.max(0, lt / dur));
+      var morph = easeOutExpo(Math.min(1, lt / 0.55));
+      var enter = easeOutCubic(Math.min(1, lt / 0.34));
+      var exit = p > 0.87 ? Math.max(0, (1 - p) / 0.13) : 1;
+      var alpha = Math.min(enter, exit);
+      var isCenter = (cur.id === 'intro' || cur.id === 'finale');
+
+      // Deep Obsidian Atmospheric Background
+      var bg = ctx.createRadialGradient(W * (isCenter ? 0.5 : 0.72), H * 0.45, 20, W * 0.5, H * 0.5, W * 0.88);
+      bg.addColorStop(0, '#0a2240');
+      bg.addColorStop(0.45, '#040a16');
+      bg.addColorStop(1, '#020408');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle Moving Perspective Grid
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.065)';
+      ctx.lineWidth = 1;
+      var step = 64;
+      var ox = (t * 36) % step;
+      var oy = (t * 18) % step;
+      ctx.beginPath();
+      for (var gx = ox; gx < W; gx += step) { ctx.moveTo(gx, 0); ctx.lineTo(gx, H); }
+      for (var gy = oy; gy < H; gy += step) { ctx.moveTo(0, gy); ctx.lineTo(W, gy); }
+      ctx.stroke();
+
+      // Ambient Drifting Starlight Sprites
+      ctx.globalCompositeOperation = 'lighter';
+      for (var d = 0; d < DUST.length; d++) {
+        var st = DUST[d];
+        var sx = ((st.x + t * st.sp * 0.45) % 1) * W;
+        var sy = ((st.y - t * st.sp + 2) % 1) * H;
+        var tw = 0.25 + 0.55 * Math.abs(Math.sin(t * 2.9 + st.ph));
+        ctx.globalAlpha = tw;
+        var half = st.sz * 0.5;
+        ctx.drawImage(d % 3 === 0 ? spriteWhite : spriteCyan, sx - half, sy - half, st.sz, st.sz);
+      }
+
+      // Hologram Coordinates
+      var hx = vertical ? W * 0.5 : (isCenter ? W * 0.5 : W * 0.72);
+      var hy = vertical ? (isCenter ? H * 0.35 : H * 0.31) : (isCenter ? H * 0.41 : H * 0.50);
+      var hs = vertical ? (isCenter ? 205 : 180) : (isCenter ? 195 : 198);
+      var rot = Math.sin(t * 1.9) * 0.065;
+      var cosR = Math.cos(rot), sinR = Math.sin(rot);
+
+      // Creative Beat-Cut Shockwave Ring
+      if (lt < 0.62) {
+        var rp = easeOutCubic(lt / 0.62);
+        ctx.globalAlpha = (1 - rp) * 0.75;
+        ctx.strokeStyle = cur.accent;
+        ctx.lineWidth = 4 * (1 - rp) + 1;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 22 + rp * (vertical ? 300 : 280), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Scene-Specific Creative Motion FX!
+      if (cur.id === 'cctv') {
+        // Live sweeping CCTV radar scanning cone beam
+        var scanAngle = -0.35 + Math.sin(lt * 3.8) * 0.28;
+        var beamX = hx + 0.35 * hs;
+        var beamY = hy - 0.08 * hs;
+        var beamGrad = ctx.createRadialGradient(beamX, beamY, 8, beamX, beamY, hs * 1.45);
+        beamGrad.addColorStop(0, 'rgba(0, 229, 255, 0.36)');
+        beamGrad.addColorStop(1, 'rgba(0, 229, 255, 0)');
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(beamX, beamY);
+        ctx.arc(beamX, beamY, hs * 1.45, scanAngle - 0.26, scanAngle + 0.26);
+        ctx.closePath();
+        ctx.fill();
+      } else if (cur.id === 'server') {
+        // Pulsing vertical server data streams
+        ctx.globalAlpha = alpha * 0.75;
+        for (var col = -2; col <= 2; col++) {
+          var py = ((lt * 2.4 + col * 0.33) % 1) * 1.4 - 0.7;
+          var dx = hx + col * 0.17 * hs;
+          var dy = hy + py * hs;
+          ctx.drawImage(spriteWhite, dx - 18, dy - 18, 36, 36);
+        }
+      } else if (cur.id === 'network') {
+        // Glowing data packets racing between mesh nodes
+        var meshTargets = [[-0.82,-0.46],[0.82,-0.46],[0,-0.82],[-0.60,0.72],[0.60,0.72]];
+        ctx.globalAlpha = alpha;
+        meshTargets.forEach(function (nd, ni) {
+          var pf = (lt * 2.2 + ni * 0.21) % 1;
+          var px = hx + (nd[0] * pf) * hs;
+          var py = hy + (0.11 + (nd[1] - 0.11) * pf) * hs;
+          ctx.drawImage(spriteWhite, px - 16, py - 16, 32, 32);
+        });
+      } else if (cur.id === 'laptop') {
+        // Live animated audio/telemetry waveform on laptop screen
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.strokeStyle = '#e0f7ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (var wi = 0; wi <= 24; wi++) {
+          var wf = wi / 24;
+          var wx = hx + (-0.46 + wf * 0.92) * hs;
+          var wy = hy + (-0.22 + Math.sin(wf * 14 + t * 12) * 0.13) * hs;
+          if (wi === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+      } else if (cur.id === 'phone') {
+        // Expanding VoIP acoustic sonar arcs
+        for (var ar = 0; ar < 3; ar++) {
+          var ap = (lt * 1.6 + ar * 0.33) % 1;
+          ctx.globalAlpha = (1 - ap) * alpha * 0.85;
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(hx + 0.44 * hs, hy - 0.38 * hs, (0.18 + ap * 0.65) * hs, -Math.PI * 0.55, 0.15);
+          ctx.stroke();
+        }
+      }
+
+      // Dual-pass glowing blueprint wireframe (outer halo + crisp core — ultra fast!)
+      var curS = SHAPES[cur.shape] || SHAPES.emblem;
+      var prvS = SHAPES[prv.shape] || SHAPES.emblem;
+      ctx.beginPath();
+      for (var li = 0; li < curS.segs.length; li++) {
+        var sg = curS.segs[li];
+        var x1 = hx + (sg[0] * cosR - sg[1] * sinR) * hs;
+        var y1 = hy + (sg[0] * sinR + sg[1] * cosR) * hs;
+        var x2 = hx + (sg[2] * cosR - sg[3] * sinR) * hs;
+        var y2 = hy + (sg[2] * sinR + sg[3] * cosR) * hs;
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+      }
+      ctx.globalAlpha = alpha * 0.18;
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      ctx.globalAlpha = alpha * 0.68;
+      ctx.strokeStyle = '#9beeff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Morphing 4-Point Electric Sparkle Particles (Sprite blits = 60fps locked!)
+      var swirl = Math.sin(morph * Math.PI) * 0.18;
+      for (var i = 0; i < SPARK_COUNT; i++) {
+        var a = prvS.pts[i];
+        var bPt = curS.pts[i];
+        var mx = a[0] + (bPt[0] - a[0]) * morph;
+        var my = a[1] + (bPt[1] - a[1]) * morph;
+        var px = hx + (mx * cosR - my * sinR) * hs + Math.sin(t * 7 + i) * swirl * 120;
+        var py = hy + (mx * sinR + my * cosR) * hs + Math.cos(t * 6 + i) * swirl * 120;
+        var tw = 0.55 + 0.45 * Math.sin(t * 8.5 + i * 1.19);
+        var sz = (i % 8 === 0 ? 34 : i % 3 === 0 ? 22 : 14);
+        ctx.globalAlpha = tw;
+        var spr = i % 5 === 0 ? spriteWhite : (i % 2 === 0 ? spriteCyan : spriteBlue);
+        ctx.drawImage(spr, px - sz * 0.5, py - sz * 0.5, sz, sz);
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+
+      // Foreground Product Cards & Kinetic Typography
+      if (!isCenter) {
+        var cw = vertical ? W * 0.80 : W * 0.44;
+        var ch = cw * (9 / 16);
+        var cx = vertical ? (W - cw) * 0.5 : W * 0.06;
+        var cy = vertical ? H * 0.56 : H * 0.37;
+        var slide = (1 - enter) * 32;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        clipRoundRect(cx, cy + slide, cw, ch, 20);
+        ctx.clip();
+        drawCover(photos[cur.img], cx, cy + slide, cw, ch, 1.03 + p * 0.08);
+        // Subtle glossy diagonal sheen sweep
+        var sheenX = cx - cw * 0.6 + p * cw * 2.2;
+        var shG = ctx.createLinearGradient(sheenX, cy, sheenX + 120, cy + ch);
+        shG.addColorStop(0, 'rgba(255,255,255,0)');
+        shG.addColorStop(0.5, 'rgba(224,247,255,0.22)');
+        shG.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = shG;
+        ctx.fillRect(cx, cy + slide, cw, ch);
+        ctx.restore();
+
+        // Crisp electric rim border
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        clipRoundRect(cx, cy + slide, cw, ch, 20);
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Kinetic text lockup
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        var tx = vertical ? W * 0.5 : cx;
+        var ty = vertical ? H * 0.11 : cy - 30;
+        ctx.textAlign = vertical ? 'center' : 'left';
+        ctx.fillStyle = '#00e5ff';
+        ctx.font = '700 ' + (vertical ? 20 : 17) + 'px "JetBrains Mono", monospace';
+        ctx.fillText(cur.tag, tx, ty - (vertical ? 18 : 66) + slide * 0.45);
+        ctx.fillStyle = '#f4f9ff';
+        ctx.font = '700 ' + (vertical ? 50 : 50) + 'px "Space Grotesk", sans-serif';
+        ctx.fillText(cur.title, tx, ty + (vertical ? 32 : -14) + slide * 0.45);
+        ctx.fillStyle = '#b0c4db';
+        ctx.font = '500 ' + (vertical ? 22 : 20) + 'px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(cur.sub, tx, ty + (vertical ? 68 : 22) + slide * 0.45);
+        ctx.restore();
+
+        // Extra live REC badge on CCTV scene
+        if (cur.id === 'cctv') {
+          ctx.save();
+          ctx.globalAlpha = alpha * (0.65 + 0.35 * Math.sin(t * 10));
+          ctx.fillStyle = '#ff4d6d';
+          ctx.beginPath();
+          ctx.arc(cx + 22, cy + slide + 22, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 13px "JetBrains Mono", monospace';
+          ctx.fillText('LIVE REC', cx + 36, cy + slide + 27);
+          ctx.restore();
+        }
+      } else {
+        // Intro / Finale Centered Brand Impact
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.textAlign = 'center';
+        var by = vertical ? H * 0.63 : H * 0.72;
+        ctx.fillStyle = '#00e5ff';
+        ctx.font = '700 ' + (vertical ? 21 : 19) + 'px "JetBrains Mono", monospace';
+        ctx.fillText(cur.tag, W * 0.5, by - (vertical ? 50 : 56));
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 ' + (vertical ? 62 : 76) + 'px "Space Grotesk", sans-serif';
+        ctx.fillText(cur.title, W * 0.5, by + (vertical ? 12 : 14));
+        ctx.fillStyle = '#e0f7ff';
+        ctx.font = '600 ' + (vertical ? 24 : 24) + 'px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(cur.sub, W * 0.5, by + (vertical ? 56 : 56));
+        ctx.restore();
+
+        // Finale triple mini-showcase: Printer • Refill Kit • Antivirus
+        if (cur.id === 'finale') {
+          var imgs = [cur.img, cur.img2, cur.img3];
+          var mw = vertical ? 154 : 186, mh = mw * (9 / 16), gap = 14;
+          var startX = (W - (mw * 3 + gap * 2)) * 0.5;
+          var my = vertical ? H * 0.76 : H * 0.815;
+          imgs.forEach(function (src, mi) {
+            var x = startX + mi * (mw + gap);
+            ctx.save();
+            ctx.globalAlpha = alpha * 0.94;
+            clipRoundRect(x, my, mw, mh, 12);
+            ctx.clip();
+            drawCover(photos[src], x, my, mw, mh, 1.05);
+            ctx.restore();
+            ctx.save();
+            ctx.globalAlpha = alpha * 0.94;
+            clipRoundRect(x, my, mw, mh, 12);
+            ctx.strokeStyle = 'rgba(0, 229, 255, 0.6)';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+      }
+
+      // Frame Chrome Header + Bottom Progress Bar
+      ctx.fillStyle = 'rgba(224, 247, 255, 0.76)';
+      ctx.font = '600 ' + (vertical ? 16 : 14) + 'px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('YMS SOLUTIONS  •  PRODUCT CATALOG REEL', 28, 36);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillText(t.toFixed(1) + 's / 9.0s', W - 28, 36);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.fillRect(0, H - 6, W, 6);
+      var bar = ctx.createLinearGradient(0, 0, W, 0);
+      bar.addColorStop(0, '#2563eb');
+      bar.addColorStop(0.5, '#0ea5e9');
+      bar.addColorStop(1, '#00e5ff');
+      ctx.fillStyle = bar;
+      ctx.fillRect(0, H - 6, W * (t / DURATION), 6);
+
+      scrubber.value = t.toFixed(2);
+      timeEl.textContent = t.toFixed(1) + 's / 9.0s';
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      viewport.classList.toggle('is-paused', !playing);
+      playBtn.textContent = playing ? '❚❚ Pause' : '▶ Play';
+      lastFrame = performance.now();
+    }
+
+    function setFormat(isTall) {
+      vertical = isTall;
+      W = isTall ? 720 : 1280;
+      H = isTall ? 1280 : 720;
+      canvas.width = W;
+      canvas.height = H;
+      viewport.classList.toggle('is-vertical', isTall);
+      wideBtn.classList.toggle('chip-active', !isTall);
+      tallBtn.classList.toggle('chip-active', isTall);
+      render(currentTime);
+    }
+
+    viewport.addEventListener('click', togglePlay);
+    playBtn.addEventListener('click', togglePlay);
+    replayBtn.addEventListener('click', function () {
+      currentTime = 0;
+      lastBeatIdx = -1;
+      playing = true;
+      viewport.classList.remove('is-paused');
+      playBtn.textContent = '❚❚ Pause';
+      lastFrame = performance.now();
+    });
+    soundBtn.addEventListener('click', function () {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? '🔊 Sound FX On' : '🔇 Sound FX';
+      soundBtn.classList.toggle('chip-active', soundOn);
+      if (soundOn) playBeatChime(Math.max(0, lastBeatIdx));
+    });
+    wideBtn.addEventListener('click', function () { setFormat(false); });
+    tallBtn.addEventListener('click', function () { setFormat(true); });
+    scrubber.addEventListener('input', function () {
+      currentTime = parseFloat(scrubber.value) || 0;
+      render(currentTime);
+    });
+    beatBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        currentTime = parseFloat(btn.getAttribute('data-jump')) || 0;
+        lastBeatIdx = -1;
+        render(currentTime);
+      });
+    });
+
+    // 1-Click Real 9s Video Export (.webm)
+    exportBtn.addEventListener('click', function () {
+      if (recording) return;
+      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+        statusEl.textContent = 'Video export works best in Chrome or Edge.';
+        return;
+      }
+      recording = true;
+      exportBtn.disabled = true;
+      exportBtn.textContent = '● Recording 9s...';
+      statusEl.textContent = 'Recording smooth 9-second HD video — please keep this tab open for 9s...';
+
+      currentTime = 0;
+      lastBeatIdx = -1;
+      playing = true;
+      viewport.classList.remove('is-paused');
+      playBtn.textContent = '❚❚ Pause';
+      lastFrame = performance.now();
+
+      var stream = canvas.captureStream(30);
+      var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      var chunks = [];
+      var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+      rec.ondataavailable = function (e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = function () {
+        var blob = new Blob(chunks, { type: 'video/webm' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'yms-solutions-sparkle-9s-' + (vertical ? '9x16' : '16x9') + '.webm';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        recording = false;
+        exportBtn.disabled = false;
+        exportBtn.textContent = '⬇ Save 9s Video (.webm)';
+        statusEl.textContent = '✓ Video saved! Ready to share on WhatsApp, Instagram, or YouTube.';
+      };
+      rec.start();
+      var startMs = performance.now();
+      var checker = setInterval(function () {
+        if (performance.now() - startMs >= DURATION * 1000 + 180) {
+          clearInterval(checker);
+          if (rec.state !== 'inactive') rec.stop();
+        }
+      }, 100);
+    });
+
+    function tick(now) {
+      var dt = Math.min(0.08, Math.max(0, (now - lastFrame) / 1000));
+      lastFrame = now;
+      if (playing && !document.hidden) {
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          currentTime = recording ? DURATION : 0;
+          if (!recording) lastBeatIdx = -1;
+        }
+      }
+      render(currentTime);
+      requestAnimationFrame(tick);
+    }
+
+    render(0);
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
